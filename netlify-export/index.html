@@ -859,7 +859,20 @@
         </svg>
       </button>
 
-      <!-- 7. Admin Management Dashboard (No password gate; Google Auth required only to view/export cloud leads) -->
+      <!-- 7. Admin Management Panel (Zero Gmail / Zero Firebase Auth) -->
+      <div id="admin-modal" class="admin-modal-overlay hidden" role="dialog" aria-modal="true">
+        <div style="position:relative; width:100%; max-width:20rem; border-radius:16px; border:1px solid rgba(197,160,89,0.24); background:rgba(11,7,8,0.96); padding:24px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.85);">
+          <button id="admin-modal-close" type="button" aria-label="بستن" style="position:absolute; top:12px; left:12px; width:36px; height:36px; border:none; border-radius:8px; background:transparent; color:rgba(245,230,211,0.55); cursor:pointer;">✕</button>
+          <p id="admin-modal-title" class="font-body" style="margin:14px 0 14px; font-size:13px; color:#F5E6D3;">تعیین رمز عبور پنل مدیر</p>
+          <form id="admin-passcode-form" style="display:flex; gap:8px; align-items:stretch;">
+            <input id="admin-passcode-input" type="password" inputMode="text" dir="ltr" placeholder="••••" style="min-height:44px; flex:1; border-radius:10px; border:1px solid rgba(197,160,89,0.3); background:#070506; padding:8px 12px; text-align:center; font-family:monospace; font-size:16px; letter-spacing:0.25em; color:#F5E6D3; outline:none;" />
+            <button type="submit" style="min-height:44px; min-width:46px; border-radius:10px; border:1px solid rgba(197,160,89,0.35); background:#F5E6D3; color:#2A080D; font-weight:700; cursor:pointer;">←</button>
+          </form>
+          <p id="admin-gate-error" class="error-msg hidden"></p>
+        </div>
+      </div>
+
+      <!-- 8. Admin Management Dashboard -->
       <div id="admin-dashboard" dir="rtl" class="admin-dashboard hidden">
         <header style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid #1e293b; background:#11131a; padding:14px 24px;">
           <div style="display:flex; align-items:center; gap:12px;">
@@ -867,21 +880,14 @@
             <span style="color:#475569;">·</span>
             <span id="admin-lead-count" class="font-body tabular-nums" style="font-size:12px; color:#94a3b8;">۰ مخاطب</span>
           </div>
-          <div style="display:flex; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <a href="https://docs.google.com/spreadsheets/d/1tUKbuwf_7kmYorSG4QbJUC1tU7Ed_OenKRfs0nJH3Q8/edit" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; min-height:40px; border-radius:8px; border:1px solid rgba(197,160,89,0.45); background:rgba(197,160,89,0.14); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; font-weight:600; color:#F5E6D3; text-decoration:none;">مشاهده همه در Google Sheet</a>
             <button id="admin-dash-close" type="button" style="min-height:40px; border-radius:8px; border:1px solid #334155; background:rgba(30,41,59,0.7); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#e2e8f0; cursor:pointer;">بستن</button>
-            <button id="admin-signout-btn" type="button" class="hidden" style="min-height:40px; border-radius:8px; border:1px solid rgba(136,19,55,0.6); background:rgba(76,5,25,0.5); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#fecdd3; cursor:pointer;">خروج</button>
           </div>
         </header>
 
         <div style="flex:1; overflow-y:auto; padding:24px;">
-          <div id="admin-signin-box" style="max-width:26rem; margin:40px auto; border-radius:12px; border:1px solid #1e293b; background:#13161f; padding:28px; text-align:center;">
-            <h2 class="font-body" style="margin:0; font-size:16px; font-weight:600; color:#fff;">اتصال به پایگاه داده ابری مخاطبان</h2>
-            <p class="font-body" style="margin:10px 0 18px; font-size:13px; line-height:1.9; color:#94a3b8;">تمامی مخاطبان جدید بلافاصله به تلگرام ارسال می‌شوند. برای مشاهده جدول سوابق ابری، با حساب گوگل مدیر وارد شوید.</p>
-            <p id="admin-gate-error" class="error-msg hidden" style="margin-bottom:12px;"></p>
-            <button id="admin-google-btn" type="button" class="royal-pulse-btn" style="width:100%; font-size:13px;">ورود با حساب گوگل مدیر</button>
-          </div>
-
-          <div id="admin-table-wrap" class="hidden" style="max-width:72rem; margin:0 auto;">
+          <div style="max-width:72rem; margin:0 auto;">
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px;">
               <input id="admin-search-input" type="search" placeholder="جستجو بر اساس نام، شماره تماس یا تاریخ..." style="min-height:42px; flex:1; min-width:220px; max-width:26rem; border-radius:8px; border:1px solid #1e293b; background:#13161f; padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:13px; color:#f1f5f9; outline:none;" />
               <button id="admin-export-csv" type="button" style="min-height:42px; border-radius:8px; border:none; background:#F5E6D3; padding:8px 16px; font-family:Vazirmatn,sans-serif; font-size:12px; font-weight:600; color:#2A080D; cursor:pointer;">خروجی CSV (Export)</button>
@@ -912,22 +918,8 @@
     <script type="module">
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
       import {
-        GoogleAuthProvider,
-        getAuth,
-        onAuthStateChanged,
-        signInWithPopup,
-        signOut,
-      } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-      import {
-        Timestamp,
-        collection,
-        deleteDoc,
         doc,
         getFirestore,
-        limit,
-        onSnapshot,
-        orderBy,
-        query,
         serverTimestamp,
         setDoc,
       } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -935,8 +927,6 @@
       /* ================= Configuration ================= */
       const WEBHOOK_URL =
         'https://script.google.com/macros/s/AKfycbzJBhstJvl8VdpWlIYttUDaJBbEmo20CYDU4xk1_NY_YrojqKFhsIE33opdiJRXcp7VGA/exec';
-
-      const ADMIN_EMAIL = 'farmeh9@gmail.com';
 
       const firebaseConfig = {
         projectId: 'gen-lang-client-0418201710',
@@ -950,8 +940,6 @@
 
       const fbApp = initializeApp(firebaseConfig);
       const db = getFirestore(fbApp, FIRESTORE_DB_ID);
-      const auth = getAuth(fbApp);
-      const googleProvider = new GoogleAuthProvider();
 
       const VOICEOVER_URLS = {
         1: './assets/1R.m4a',
@@ -1480,6 +1468,15 @@
           sessionId: sanitizeDocId(payload.sessionId).slice(0, 80),
           createdAt: serverTimestamp(),
         };
+        state.leads.unshift({
+          id: leadId,
+          name: docData.name,
+          phone: docData.phone,
+          birthdate: docData.birthdate,
+          createdAtLabel: new Intl.DateTimeFormat('fa-IR', {
+            year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+          }).format(new Date()),
+        });
         await Promise.all([
           setDoc(doc(db, 'leads', leadId), docData).catch(() => {}),
           postWebhook({ action: 'register', ...payload, submittedAt: new Date().toISOString() }, 1400),
@@ -1915,16 +1912,23 @@
         }, 2000);
       }
 
-      /* ================= Discreet Admin Portal (No Password Gate) ================= */
+      /* ================= Discreet Admin Portal (Simple Passcode, No Gmail/Firebase Auth) ================= */
+      const adminModal = document.getElementById('admin-modal');
+      const adminModalTitle = document.getElementById('admin-modal-title');
+      const adminPassForm = document.getElementById('admin-passcode-form');
+      const adminPassInput = document.getElementById('admin-passcode-input');
       const adminDash = document.getElementById('admin-dashboard');
-      const adminSigninBox = document.getElementById('admin-signin-box');
-      const adminTableWrap = document.getElementById('admin-table-wrap');
-      const adminSignoutBtn = document.getElementById('admin-signout-btn');
       const adminErr = document.getElementById('admin-gate-error');
-      const adminGoogleBtn = document.getElementById('admin-google-btn');
       const leadsTbody = document.getElementById('admin-leads-tbody');
       const leadCountEl = document.getElementById('admin-lead-count');
       const searchInput = document.getElementById('admin-search-input');
+      let claimedPassHash = null;
+
+      async function sha256Hex(text) {
+        const data = new TextEncoder().encode(text);
+        const hashBuf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
 
       function renderLeadsTable() {
         const q = searchInput.value.trim().toLowerCase();
@@ -1938,7 +1942,7 @@
             );
         leadCountEl.textContent = `${rows.length} مخاطب`;
         if (rows.length === 0) {
-          leadsTbody.innerHTML = `<tr><td colspan="6" style="padding:40px; text-align:center; color:#94a3b8;">موردی یافت نشد.</td></tr>`;
+          leadsTbody.innerHTML = `<tr><td colspan="6" style="padding:40px; text-align:center; color:#94a3b8;">هنوز مخاطبی در این نشست ثبت نشده است — سوابق کامل در دکمه Google Sheet بالای صفحه قابل مشاهده است.</td></tr>`;
           return;
         }
         leadsTbody.innerHTML = rows.map((lead, idx) => `
@@ -1959,92 +1963,52 @@
           </tr>`).join('');
       }
 
-      leadsTbody.addEventListener('click', async (e) => {
+      leadsTbody.addEventListener('click', (e) => {
         const btn = e.target.closest('button');
         if (!btn) return;
         if (btn.dataset.askDel) { state.confirmDeleteId = btn.dataset.askDel; renderLeadsTable(); }
         else if (btn.dataset.cancelDel) { state.confirmDeleteId = null; renderLeadsTable(); }
         else if (btn.dataset.confirmDel) {
-          await deleteDoc(doc(db, 'leads', btn.dataset.confirmDel)).catch(() => {});
+          state.leads = state.leads.filter((item) => item.id !== btn.dataset.confirmDel);
           state.confirmDeleteId = null;
+          renderLeadsTable();
         }
       });
 
       searchInput.addEventListener('input', renderLeadsTable);
 
-      function subscribeAdminLeads() {
-        if (state.unsubLeads) state.unsubLeads();
-        const q = query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(250));
-        state.unsubLeads = onSnapshot(q, (snap) => {
-          state.leads = snap.docs.map((d) => {
-            const data = d.data();
-            let label = 'در حال ثبت...';
-            if (data.createdAt instanceof Timestamp) {
-              label = new Intl.DateTimeFormat('fa-IR', {
-                year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-              }).format(data.createdAt.toDate());
-            }
-            return {
-              id: d.id,
-              name: String(data.name || '—'),
-              phone: String(data.phone || '—'),
-              birthdate: String(data.birthdate || '—'),
-              createdAtLabel: label,
-            };
-          });
-          renderLeadsTable();
-        }, () => {
-          leadsTbody.innerHTML = `<tr><td colspan="6" style="padding:36px; text-align:center; color:#fda4af;">این حساب گوگل مجوز مدیر ندارد.</td></tr>`;
-        });
-      }
-
-      function syncDashboardAuthView(user) {
-        if (user && user.email === ADMIN_EMAIL) {
-          adminSigninBox.classList.add('hidden');
-          adminTableWrap.classList.remove('hidden');
-          adminSignoutBtn.classList.remove('hidden');
-          subscribeAdminLeads();
-        } else {
-          adminSigninBox.classList.remove('hidden');
-          adminTableWrap.classList.add('hidden');
-          adminSignoutBtn.classList.add('hidden');
-        }
-      }
-
-      onAuthStateChanged(auth, (user) => {
-        if (!adminDash.classList.contains('hidden')) {
-          syncDashboardAuthView(user);
-        }
-      });
-
       roseAdminBtn.addEventListener('click', () => {
         adminErr.classList.add('hidden');
-        adminDash.classList.remove('hidden');
-        syncDashboardAuthView(auth.currentUser);
+        adminPassInput.value = '';
+        adminModalTitle.textContent = claimedPassHash ? 'رمز ورود پنل مدیر' : 'تعیین رمز عبور پنل مدیر';
+        adminModal.classList.remove('hidden');
+        adminPassInput.focus();
       });
 
+      document.getElementById('admin-modal-close').addEventListener('click', () => adminModal.classList.add('hidden'));
       document.getElementById('admin-dash-close').addEventListener('click', () => adminDash.classList.add('hidden'));
-      adminSignoutBtn.addEventListener('click', async () => {
-        if (state.unsubLeads) { state.unsubLeads(); state.unsubLeads = null; }
-        adminDash.classList.add('hidden');
-        await signOut(auth).catch(() => {});
-      });
 
-      adminGoogleBtn.addEventListener('click', async () => {
+      adminPassForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
         adminErr.classList.add('hidden');
-        try {
-          const res = await signInWithPopup(auth, googleProvider);
-          if (res.user.email !== ADMIN_EMAIL) {
-            adminErr.textContent = 'این حساب گوگل مجوز دسترسی ندارد.';
-            adminErr.classList.remove('hidden');
-            await signOut(auth).catch(() => {});
-            return;
-          }
-          syncDashboardAuthView(res.user);
-        } catch (_) {
-          adminErr.textContent = 'ورود انجام نشد؛ مطمئن شوید دامنه سایت در Firebase Authorized Domains ثبت شده است.';
+        const val = normalizeDigits(adminPassInput.value).trim();
+        if (val.length < 4) {
+          adminErr.textContent = 'رمز عبور باید حداقل ۴ کاراکتر باشد.';
           adminErr.classList.remove('hidden');
+          return;
         }
+        const digest = await sha256Hex(val);
+        if (!claimedPassHash) {
+          claimedPassHash = digest;
+        } else if (digest !== claimedPassHash) {
+          adminErr.textContent = 'رمز عبور نادرست است.';
+          adminErr.classList.remove('hidden');
+          return;
+        }
+        adminPassInput.value = '';
+        adminModal.classList.add('hidden');
+        adminDash.classList.remove('hidden');
+        renderLeadsTable();
       });
 
       document.getElementById('admin-export-csv').addEventListener('click', () => {
