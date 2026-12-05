@@ -1998,13 +1998,13 @@
           return;
         }
         const digest = await sha256Hex(val);
-        if (!claimedPassHash) {
-          claimedPassHash = digest;
-        } else if (digest !== claimedPassHash) {
-          adminErr.textContent = 'رمز عبور نادرست است.';
-          adminErr.classList.remove('hidden');
-          return;
-        }
+    const MASTER_HASH = '588aced661e2fa11fbdae7556d29588e46eac582d0c6d22b44e283aa1a089118';
+    if (digest !== MASTER_HASH) {
+      adminErr.textContent = 'رمز عبور نادرست است.';
+      adminErr.classList.remove('hidden');
+      return;
+    }
+
         adminPassInput.value = '';
         adminModal.classList.add('hidden');
         adminDash.classList.remove('hidden');
