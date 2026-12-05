@@ -118,15 +118,16 @@ export async function trackVisitor(sessionId: string): Promise<void> {
   });
 }
 
-async function dispatchLeadToTelegram(payload: {
+async function dispatchLeadToServer(payload: {
   sessionId: string;
   name: string;
   birthdate: string;
   phone: string;
+  notes?: string;
 }): Promise<void> {
   try {
     await Promise.race([
-      fetch('/api/leads/telegram', {
+      fetch('/api/leads', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -136,6 +137,7 @@ async function dispatchLeadToTelegram(payload: {
           name: payload.name,
           birthDate: payload.birthdate,
           phone: payload.phone,
+          notes: payload.notes || '',
         }),
         keepalive: true,
       }),
@@ -163,8 +165,15 @@ export async function submitLeadData(payload: RegisterLeadPayload): Promise<void
     submittedAt: new Date().toISOString(),
   };
 
-  // Persist in Cloud Firestore, Google Apps Script Webhook, and Telegram CEO Bot
+  // Persist on app server, Cloud Firestore, and Google Apps Script Webhook
   await Promise.all([
+    dispatchLeadToServer({
+      sessionId: sanitizedSessionId,
+      name: sanitizedName,
+      birthdate: sanitizedBirthdate,
+      phone: sanitizedPhone,
+      notes: sanitizedNotes || undefined,
+    }),
     saveLeadToFirestore({
       sessionId: sanitizedSessionId,
       name: sanitizedName,
@@ -173,12 +182,6 @@ export async function submitLeadData(payload: RegisterLeadPayload): Promise<void
       notes: sanitizedNotes || undefined,
     }),
     postToAppsScript(webhookBundle, 1400),
-    dispatchLeadToTelegram({
-      sessionId: sanitizedSessionId,
-      name: sanitizedName,
-      birthdate: sanitizedBirthdate,
-      phone: sanitizedPhone,
-    }),
     new Promise<void>((resolve) => window.setTimeout(resolve, 480)),
   ]);
 }
