@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'farmeh9@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['name', 'birthdate', 'phone', 'sessionId', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'birthdate', 'phone', 'sessionId', 'notes', 'createdAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.birthdate is string && data.birthdate.size() >= 2 && data.birthdate.size() <= 80 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 24 && data.phone.matches('^[0-9+]+$') &&
+        data.sessionId is string && data.sessionId.size() >= 6 && data.sessionId.size() <= 80 && data.sessionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 240)) &&
+        data.createdAt == request.time;
+    }
+
+    function isValidCompletion(data) {
+      return data.keys().hasAll(['sessionId', 'completedAt']) &&
+        data.keys().hasOnly(['sessionId', 'name', 'completedAt']) &&
+        data.sessionId is string && data.sessionId.size() >= 6 && data.sessionId.size() <= 80 && data.sessionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 80)) &&
+        data.completedAt == request.time;
+    }
+
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId) && isValidLead(incoming());
+      allow update: if false;
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    match /completions/{completionId} {
+      allow get: if isValidId(completionId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(completionId) && isValidCompletion(incoming());
+      allow update: if false;
+      allow delete: if isValidId(completionId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

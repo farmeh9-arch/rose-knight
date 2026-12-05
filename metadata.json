@@ -1,0 +1,6 @@
+{
+  "name": "شوالیه رز | The Rose Knight",
+  "description": "پناهگاه شوالیه رز — سفری داستانی در تالار شمع‌افروخته و نامه موم‌خورده",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

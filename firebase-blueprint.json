@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "Visitor contact submission collected in Scene 6",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Visitor full name"
+        },
+        "birthdate": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Visitor birthdate or special date in Persian text or digits"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 24,
+          "pattern": "^[0-9+]+$",
+          "description": "Normalized phone number"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique client session identifier"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional notes or selected responses"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp"
+        }
+      },
+      "required": ["name", "birthdate", "phone", "sessionId", "createdAt"]
+    },
+    "Completion": {
+      "title": "Completion",
+      "description": "Letter reading completion event recorded when reaching Page 3",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sessionId", "completedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Administrator registry keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Persistent store of visitor leads submitted through the sanctuary funnel"
+    },
+    "/completions/{completionId}": {
+      "schema": { "$ref": "#/entities/Completion" },
+      "description": "Persistent log of visitors who finished reading the 3-page letter"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Explicit admin UID records"
+    }
+  }
+}

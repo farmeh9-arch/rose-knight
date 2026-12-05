@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --royal-red: #4a0e17;
+    --royal-red-deep: #2a080d;
+    --tarnished-gold: #c5a059;
+    --tarnished-gold-dim: #8a6b32;
+    --silver-steel: #b8bfc7;
+    --inky-black: #070506;
+    --parchment-cream: #f5e6d3;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #070506;
+    color: #f5e6d3;
+    font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: "Lalezar", "Vazirmatn", serif;
+}
+
+.font-body {
+  font-family: "Vazirmatn", system-ui, sans-serif;
+}
+
+.font-handwriting {
+  font-family: "Gulzar", "Amiri", "Vazirmatn", serif;
+}
+
+/* 70% dark frosted glass allowing warm candlelight flicker behind text */
+.glass-sanctuary {
+  background: rgba(11, 7, 8, 0.7);
+  backdrop-filter: blur(14px) saturate(115%);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(245, 230, 211, 0.12);
+}
+
+/* Subtle 18th-century oil canvas linen weave & Baroque varnish glaze */
+.canvas-linen-overlay {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(245, 230, 211, 0.018) 0px,
+      rgba(245, 230, 211, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(12, 8, 8, 0.03) 0px,
+      rgba(12, 8, 8, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  mix-blend-mode: overlay;
+}
+
+/* Floating micro-ember ambient shimmer */
+@keyframes microDustFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(4px, -8px, 0);
+    opacity: 0.65;
+  }
+}
+
+.micro-dust-glow {
+  animation: microDustFloat 6s ease-in-out infinite;
+}
+
+/* Cream/Parchment CTA with soft elegant pulsing glow every 5 seconds */
+@keyframes royalPulseGlow {
+  0%,
+  72%,
+  100% {
+    box-shadow:
+      0 4px 18px rgba(0, 0, 0, 0.45),
+      0 0 0 0 rgba(245, 230, 211, 0);
+  }
+  84% {
+    box-shadow:
+      0 6px 26px rgba(197, 160, 89, 0.42),
+      0 0 22px 4px rgba(245, 230, 211, 0.34);
+  }
+  92% {
+    box-shadow:
+      0 4px 20px rgba(197, 160, 89, 0.25),
+      0 0 12px 2px rgba(245, 230, 211, 0.16);
+  }
+}
+
+.royal-pulse-btn {
+  background-color: #f5e6d3;
+  color: #2a080d;
+  border: 1px solid rgba(197, 160, 89, 0.55);
+  animation: royalPulseGlow 5s ease-in-out infinite;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.royal-pulse-btn:hover {
+  background-color: #fbf2e6;
+  transform: translateY(-1px);
+}
+
+.royal-pulse-btn:active {
+  transform: scale(0.98);
+}
+
+/* Candlelight ambient flicker */
+@keyframes candleFlicker {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+  23% {
+    opacity: 0.64;
+    transform: scale(1.03);
+  }
+  47% {
+    opacity: 0.42;
+    transform: scale(0.98);
+  }
+  71% {
+    opacity: 0.68;
+    transform: scale(1.04);
+  }
+  88% {
+    opacity: 0.5;
+    transform: scale(1.01);
+  }
+}
+
+.candle-glow-layer {
+  animation: candleFlicker 4.8s ease-in-out infinite;
+}
+
+/* 3D Perspective utilities for Scene 8 Letter */
+.perspective-1400 {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Aged parchment surface for the 3-page letter */
+.parchment-paper {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255, 248, 236, 0.65), transparent 55%),
+    radial-gradient(circle at 85% 88%, rgba(168, 132, 86, 0.24), transparent 55%),
+    linear-gradient(155deg, #f6ead7 0%, #ecd7ba 52%, #e0c39b 100%);
+  color: #261411;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.78),
+    inset 0 0 38px rgba(105, 68, 32, 0.22),
+    inset 0 0 0 1px rgba(138, 107, 50, 0.35);
+}
+
+/* Custom subtle scrollbar for letter reading on small screens */
+.parchment-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.parchment-scroll::-webkit-scrollbar-track {
+  background: rgba(74, 14, 23, 0.06);
+}
+.parchment-scroll::-webkit-scrollbar-thumb {
+  background: rgba(74, 14, 23, 0.28);
+  border-radius: 9999px;
+}
+
+@keyframes audioHintBreathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(197, 160, 89, 0);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), 0 0 14px 1px rgba(197, 160, 89, 0.25);
+  }
+}
+
+.audio-hint-breathe {
+  animation: audioHintBreathe 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-pulse-btn,
+  .candle-glow-layer,
+  .micro-dust-glow,
+  .audio-hint-breathe {
+    animation: none !important;
+  }
+}

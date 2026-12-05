@@ -1,0 +1,2073 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>شوالیه رز | The Rose Knight</title>
+    <meta name="description" content="پناهگاه شوالیه رز — سفری داستانی در تالار شمع‌افروخته و نامه موم‌خورده" />
+    <meta property="og:title" content="شوالیه رز | The Rose Knight" />
+    <meta property="og:description" content="پناهگاه شوالیه رز — سفری داستانی در تالار شمع‌افروخته و نامه موم‌خورده" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" as="image" type="image/webp" href="./assets/scene-1-gates.webp" fetchpriority="high" />
+    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-2-library.webp" />
+    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-3-knight.webp" />
+    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-5-healing.webp" />
+    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-7-letter.webp" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Gulzar&family=Lalezar&family=Vazirmatn:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --royal-red: #4a0e17;
+        --royal-red-deep: #2a080d;
+        --tarnished-gold: #c5a059;
+        --tarnished-gold-dim: #8a6b32;
+        --inky-black: #070506;
+        --parchment-cream: #f5e6d3;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #070506;
+        color: #f5e6d3;
+        font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      ::selection {
+        background: #4a0e17;
+        color: #f5e6d3;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .font-display {
+        font-family: "Lalezar", "Vazirmatn", serif;
+      }
+
+      .font-body {
+        font-family: "Vazirmatn", system-ui, sans-serif;
+      }
+
+      .font-handwriting {
+        font-family: "Gulzar", "Amiri", "Vazirmatn", serif;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Backdrop & Strict 9:16 Portrait Museum Frame */
+      .backdrop-root {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #070506;
+      }
+
+      .backdrop-ambient {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 55% 70% at 50% 50%, rgba(74, 14, 23, 0.28), rgba(7, 5, 6, 0.96) 72%, #050304 100%);
+      }
+
+      .frame-outer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+
+      @media (min-width: 640px) {
+        .frame-outer {
+          padding: 12px;
+        }
+      }
+
+      .painting-frame {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 9 / 16;
+        height: 100dvh;
+        max-height: 100vh;
+        max-width: 100%;
+        overflow: hidden;
+        border: 1px solid rgba(197, 160, 89, 0.2);
+        box-shadow: 0 24px 90px rgba(0, 0, 0, 0.95);
+        background: radial-gradient(circle at 50% 35%, rgba(110, 22, 34, 0.55), rgba(14, 8, 9, 0.96) 70%);
+        will-change: transform;
+      }
+
+      .painting-img {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100vh;
+        object-fit: contain;
+        opacity: 0;
+        z-index: 0;
+        pointer-events: none;
+        user-select: none;
+        transition: opacity 0.3s ease-in-out;
+      }
+
+      .painting-img.is-active {
+        opacity: 1;
+        z-index: 10;
+      }
+
+      .canvas-linen-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        background-image:
+          repeating-linear-gradient(0deg, rgba(245, 230, 211, 0.018) 0px, rgba(245, 230, 211, 0.018) 1px, transparent 1px, transparent 3px),
+          repeating-linear-gradient(90deg, rgba(12, 8, 8, 0.03) 0px, rgba(12, 8, 8, 0.03) 1px, transparent 1px, transparent 3px);
+        mix-blend-mode: overlay;
+      }
+
+      @keyframes candleFlicker {
+        0%, 100% { opacity: 0.48; transform: scale(1); }
+        23% { opacity: 0.64; transform: scale(1.03); }
+        47% { opacity: 0.42; transform: scale(0.98); }
+        71% { opacity: 0.68; transform: scale(1.04); }
+        88% { opacity: 0.5; transform: scale(1.01); }
+      }
+
+      .candle-glow-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        background: radial-gradient(ellipse 68% 48% at 50% 76%, rgba(235, 148, 56, 0.2), rgba(138, 34, 24, 0.1) 48%, transparent 78%);
+        mix-blend-mode: screen;
+        animation: candleFlicker 4.8s ease-in-out infinite;
+      }
+
+      .frame-vignette {
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 44%;
+        z-index: 20;
+        pointer-events: none;
+        background: linear-gradient(to top, rgba(7, 5, 6, 0.85), rgba(7, 5, 6, 0.35), transparent);
+      }
+
+      #particle-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      /* Top Header & Audio Control */
+      .top-header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 16px 16px 0;
+        pointer-events: none;
+      }
+
+      @media (min-width: 640px) {
+        .top-header {
+          padding: 24px 32px 0;
+        }
+      }
+
+      .brand-pill {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        border-radius: 9999px;
+        border: 1px solid rgba(197, 160, 89, 0.25);
+        background: rgba(11, 7, 8, 0.6);
+        padding: 6px 14px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .audio-controls-wrap {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      @keyframes audioHintBreathe {
+        0%, 100% {
+          opacity: 0.78;
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(197, 160, 89, 0);
+        }
+        50% {
+          opacity: 1;
+          box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), 0 0 14px 1px rgba(197, 160, 89, 0.25);
+        }
+      }
+
+      .audio-hint-btn {
+        max-width: 188px;
+        border-radius: 12px;
+        border: 1px solid rgba(197, 160, 89, 0.3);
+        background: rgba(11, 7, 8, 0.78);
+        padding: 6px 12px;
+        text-align: right;
+        font-family: "Vazirmatn", sans-serif;
+        font-size: 11px;
+        line-height: 1.5;
+        color: rgba(245, 230, 211, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        cursor: pointer;
+        animation: audioHintBreathe 3.2s ease-in-out infinite;
+        transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .audio-hint-btn.is-fading {
+        opacity: 0 !important;
+        transform: translateX(-8px);
+        animation: none;
+        pointer-events: none;
+      }
+
+      @media (min-width: 640px) {
+        .audio-hint-btn {
+          max-width: none;
+          padding: 6px 14px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+      }
+
+      .icon-circle-btn {
+        display: flex;
+        min-width: 44px;
+        min-height: 44px;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        border: 1px solid rgba(197, 160, 89, 0.3);
+        background: rgba(11, 7, 8, 0.65);
+        color: #f5e6d3;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+      }
+
+      .icon-circle-btn:hover {
+        border-color: rgba(245, 230, 211, 0.6);
+      }
+
+      /* Narrative Stage & Glass Sanctuary */
+      .story-stage {
+        position: relative;
+        z-index: 20;
+        display: flex;
+        min-height: 100dvh;
+        width: 100%;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 80px 16px 24px;
+      }
+
+      @media (min-width: 640px) {
+        .story-stage {
+          padding: 80px 24px 40px;
+        }
+      }
+
+      .story-container {
+        margin: 0 auto;
+        width: 100%;
+        max-width: 28rem;
+      }
+
+      @keyframes panelRise {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .glass-sanctuary {
+        position: relative;
+        width: 100%;
+        border-radius: 16px;
+        padding: 24px;
+        background: rgba(11, 7, 8, 0.7);
+        backdrop-filter: blur(14px) saturate(115%);
+        -webkit-backdrop-filter: blur(14px) saturate(115%);
+        border: 1px solid rgba(197, 160, 89, 0.28);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(245, 230, 211, 0.12);
+        animation: panelRise 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @media (min-width: 640px) {
+        .glass-sanctuary {
+          padding: 28px 32px;
+        }
+      }
+
+      .filigree {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        pointer-events: none;
+        border-color: rgba(197, 160, 89, 0.45);
+      }
+      .filigree-tr { top: 10px; right: 10px; border-top: 1px solid; border-right: 1px solid; border-top-right-radius: 2px; }
+      .filigree-tl { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; border-top-left-radius: 2px; }
+      .filigree-br { bottom: 10px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; border-bottom-right-radius: 2px; }
+      .filigree-bl { bottom: 10px; left: 10px; border-bottom: 1px solid; border-left: 1px solid; border-bottom-left-radius: 2px; }
+
+      .scene1-box {
+        border-radius: 12px;
+        border: 1px solid rgba(197, 160, 89, 0.25);
+        background: rgba(245, 230, 211, 0.06);
+        padding: 14px 16px;
+      }
+
+      .sanctuary-input {
+        min-height: 48px;
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(197, 160, 89, 0.35);
+        background: rgba(7, 5, 6, 0.72);
+        padding: 12px 16px;
+        font-family: "Vazirmatn", sans-serif;
+        font-size: 16px;
+        color: #f5e6d3;
+        outline: none;
+        transition: border-color 0.2s ease;
+      }
+
+      .sanctuary-input:focus {
+        border-color: #f5e6d3;
+      }
+
+      .sanctuary-input::placeholder {
+        color: rgba(245, 230, 211, 0.42);
+      }
+
+      @keyframes royalPulseGlow {
+        0%, 72%, 100% {
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(245, 230, 211, 0);
+        }
+        84% {
+          box-shadow: 0 6px 26px rgba(197, 160, 89, 0.42), 0 0 22px 4px rgba(245, 230, 211, 0.34);
+        }
+        92% {
+          box-shadow: 0 4px 20px rgba(197, 160, 89, 0.25), 0 0 12px 2px rgba(245, 230, 211, 0.16);
+        }
+      }
+
+      .royal-pulse-btn {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 12px;
+        background-color: #f5e6d3;
+        color: #2a080d;
+        border: 1px solid rgba(197, 160, 89, 0.55);
+        padding: 12px 28px;
+        font-family: "Vazirmatn", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        animation: royalPulseGlow 5s ease-in-out infinite;
+        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+      }
+
+      .royal-pulse-btn:hover {
+        background-color: #fbf2e6;
+        transform: translateY(-1px);
+      }
+
+      .royal-pulse-btn:active {
+        transform: scale(0.98);
+      }
+
+      .royal-pulse-btn:disabled {
+        opacity: 0.78;
+        cursor: wait;
+      }
+
+      .error-msg {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #f3b5b5;
+      }
+
+      /* Scene 8: 3D Wax Seal & 3-Page Letter */
+      .letter-stage {
+        position: relative;
+        z-index: 20;
+        display: flex;
+        min-height: 100dvh;
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 56px 16px;
+      }
+
+      .letter-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 42%, rgba(92, 22, 28, 0.42), rgba(14, 7, 9, 0.94) 68%, #070506 100%);
+      }
+
+      .letter-candle {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 60% 45% at 50% 30%, rgba(226, 149, 64, 0.2), transparent 72%);
+        animation: candleFlicker 4.8s ease-in-out infinite;
+      }
+
+      .perspective-1400 {
+        perspective: 1400px;
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        max-width: 36rem;
+      }
+
+      .parchment-paper {
+        background:
+          radial-gradient(circle at 18% 15%, rgba(255, 248, 236, 0.65), transparent 55%),
+          radial-gradient(circle at 85% 88%, rgba(168, 132, 86, 0.24), transparent 55%),
+          linear-gradient(155deg, #f6ead7 0%, #ecd7ba 52%, #e0c39b 100%);
+        color: #261411;
+        border-radius: 12px;
+        border: 1px solid rgba(138, 107, 50, 0.45);
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.78),
+          inset 0 0 38px rgba(105, 68, 32, 0.22),
+          inset 0 0 0 1px rgba(138, 107, 50, 0.35);
+      }
+
+      .envelope-flap {
+        transform-origin: top center;
+        transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .envelope-card {
+        transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .wax-seal-wrap {
+        transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+      }
+
+      .parchment-reader {
+        display: flex;
+        max-height: 84dvh;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px;
+      }
+
+      @media (min-width: 640px) {
+        .parchment-reader {
+          padding: 28px 36px;
+        }
+      }
+
+      .parchment-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding-left: 4px;
+      }
+
+      .parchment-scroll::-webkit-scrollbar {
+        width: 5px;
+      }
+      .parchment-scroll::-webkit-scrollbar-thumb {
+        background: rgba(74, 14, 23, 0.28);
+        border-radius: 9999px;
+      }
+
+      @keyframes pageFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .letter-body-anim {
+        animation: pageFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Custom Minimalist Voiceover Player */
+      .voice-player-box {
+        margin-bottom: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(74, 14, 23, 0.18);
+        background: rgba(74, 14, 23, 0.055);
+        padding: 10px 14px;
+        user-select: none;
+      }
+
+      .voice-play-btn {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        border: none;
+        background: #4a0e17;
+        color: #f5e6d3;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+
+      .voice-play-btn:hover {
+        background: #5e121e;
+      }
+
+      .voice-play-btn:active {
+        transform: scale(0.95);
+      }
+
+      .letter-nav-primary {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        border: none;
+        background: #4a0e17;
+        color: #f5e6d3;
+        padding: 10px 24px;
+        font-family: "Vazirmatn", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(74, 14, 23, 0.28);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+
+      .letter-nav-primary:hover {
+        background: #5e121e;
+      }
+
+      .letter-nav-secondary {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: 1px solid rgba(74, 14, 23, 0.25);
+        background: transparent;
+        color: #4a0e17;
+        padding: 8px 16px;
+        font-family: "Vazirmatn", sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Discreet Rose Admin Trigger & Dashboard */
+      .rose-trigger-btn {
+        position: fixed;
+        top: 72px;
+        left: 16px;
+        z-index: 30;
+        display: flex;
+        min-width: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        border: 1px solid rgba(197, 160, 89, 0.25);
+        background: rgba(11, 7, 8, 0.35);
+        color: #c5a059;
+        opacity: 0.3;
+        cursor: pointer;
+        transition: opacity 0.3s ease;
+      }
+
+      .rose-trigger-btn:hover {
+        opacity: 0.65;
+      }
+
+      @media (min-width: 640px) {
+        .rose-trigger-btn {
+          top: auto;
+          bottom: 24px;
+          left: 24px;
+        }
+      }
+
+      .admin-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(7, 5, 6, 0.92);
+        padding: 16px;
+        backdrop-filter: blur(12px);
+      }
+
+      .admin-dashboard {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        background: #0c0d12;
+        color: #f1f5f9;
+      }
+
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+      }
+
+      .admin-table th {
+        border-bottom: 1px solid #1e293b;
+        background: #161923;
+        padding: 12px 16px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #94a3b8;
+      }
+
+      .admin-table td {
+        border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+        padding: 12px 16px;
+        font-size: 13px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .royal-pulse-btn,
+        .candle-glow-layer,
+        .audio-hint-btn,
+        .letter-candle {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main style="position:relative; min-height:100dvh; width:100%; overflow:hidden;">
+      <!-- 1. Centered 9:16 Baroque Oil-Painting Frame -->
+      <div id="scene-backdrop" class="backdrop-root">
+        <div class="backdrop-ambient" aria-hidden="true"></div>
+        <div class="frame-outer">
+          <div id="painting-frame" class="painting-frame">
+            <img class="painting-img is-active" data-src="./assets/scene-1-gates.webp" src="./assets/scene-1-gates.webp" alt="دروازه‌های گشوده قلعه در شب مهتابی" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-2-library.webp" src="./assets/scene-2-library.webp" alt="کتابخانه باشکوه باروک با شومینه فروزان" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-3-knight.webp" src="./assets/scene-3-knight.webp" alt="پرتره شوالیه رز با زره زرین و شنل مخمل سرخ" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-5-healing.webp" src="./assets/scene-5-healing.webp" alt="شوالیه رز در حال بستن پارچه سفید بر زخم دست" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-7-letter.webp" src="./assets/scene-7-letter.webp" alt="شوالیه رز با پاکت کاغذ کاهی مهر و موم شده" draggable="false" />
+            <div class="canvas-linen-overlay" aria-hidden="true"></div>
+            <div class="candle-glow-layer" aria-hidden="true"></div>
+            <div class="frame-vignette" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Living Canvas: Dust Motes, Fireplace Embers, Rain -->
+      <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+      <!-- 3. Top Brand & Audio Control Bar -->
+      <header class="top-header">
+        <div class="brand-pill">
+          <span class="font-display" style="font-size:16px; letter-spacing:0.02em; color:#F5E6D3;">شوالیه رز</span>
+        </div>
+
+        <div id="audio-toggle-wrap" class="audio-controls-wrap">
+          <button id="audio-prompt-btn" type="button" class="audio-hint-btn">
+            برای شنیدن صدای باران و موسیقی دکمه را لمس کنید 🎧
+          </button>
+
+          <button id="audio-toggle-btn" type="button" aria-label="روشن کردن صدا" class="icon-circle-btn">
+            <svg id="icon-volume-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-volume-off" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="22" y1="9" x2="16" y2="15"></line>
+              <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 4. Story Stages (Scenes 1–7 and Final Welcome Scene 9) -->
+      <div id="story-stage" class="story-stage">
+        <div class="story-container">
+          <div id="story-panel" class="glass-sanctuary"></div>
+        </div>
+      </div>
+
+      <!-- 5. Scene 8: 3D Wax Seal Break & 3-Page Letter -->
+      <section id="letter-stage" class="letter-stage hidden">
+        <div class="letter-backdrop" aria-hidden="true"></div>
+        <div class="letter-candle" aria-hidden="true"></div>
+
+        <div class="perspective-1400">
+          <!-- Phase A: Sealed Envelope -->
+          <div id="envelope-phase" class="envelope-card" style="max-width:28rem; margin:0 auto;">
+            <div class="parchment-paper" style="position:relative; overflow:hidden; padding:36px 32px;">
+              <div id="envelope-flap" class="envelope-flap" style="position:relative; z-index:10; display:flex; height:176px; flex-direction:column; align-items:center; justify-content:center; border-bottom:1px solid rgba(138,107,50,0.3);">
+                <p id="envelope-recipient" class="font-handwriting" style="font-size:26px; color:#4A0E17; margin:0; text-align:center;"></p>
+                <p class="font-body" style="margin:8px 0 0; font-size:12px; color:rgba(92,58,33,0.75);">مهر و موم شده با نشان رز سرخ</p>
+              </div>
+              <div style="position:relative; z-index:20; margin-top:-48px; display:flex; justify-content:center;">
+                <div id="wax-seal-wrap" class="wax-seal-wrap">
+                  <svg viewBox="0 0 120 120" width="96" height="96" style="filter:drop-shadow(0 10px 22px rgba(0,0,0,0.65));" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="waxGrad" cx="38%" cy="32%" r="68%">
+                        <stop offset="0%" stop-color="#8B1D2C" />
+                        <stop offset="55%" stop-color="#58101A" />
+                        <stop offset="100%" stop-color="#2E070D" />
+                      </radialGradient>
+                    </defs>
+                    <path d="M60 8 C74 7, 88 14, 98 25 C109 37, 113 52, 110 68 C108 83, 98 98, 84 106 C70 113, 51 114, 37 107 C22 100, 12 86, 10 70 C7 54, 12 37, 23 25 C34 14, 46 9, 60 8 Z" fill="url(#waxGrad)" stroke="#360910" stroke-width="2" />
+                    <circle cx="60" cy="60" r="38" fill="none" stroke="#9E2A3B" stroke-width="1.8" opacity="0.65" />
+                    <circle cx="60" cy="60" r="35" fill="none" stroke="#240509" stroke-width="1.2" opacity="0.7" />
+                    <g fill="none" stroke="#D9A88F" stroke-width="1.7" stroke-linecap="round" opacity="0.82">
+                      <path d="M60 36c6 4 9 9.5 9 14.5 0 6-4 10.5-9 13.5-5-3-9-7.5-9-13.5 0-5 3-10.5 9-14.5Z" />
+                      <path d="M51 48c-4.5.8-7.5 4-7.5 8 0 5 5 9.5 16.5 13 11.5-3.5 16.5-8 16.5-13 0-4-3-7.2-7.5-8" />
+                      <path d="M55 47c2 3 8 3 10 0" />
+                      <path d="M60 69v15" />
+                      <path d="M60 77c-5-2-9-1-11 2" />
+                      <path d="M60 75c5-2 9-1 11 2" />
+                    </g>
+                    <path id="wax-crack-line" class="hidden" d="M57 12 L62 38 L54 58 L65 82 L58 109" fill="none" stroke="#F5E6D3" stroke-width="2.4" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase B: 3-Page Letter Reader -->
+          <article id="letter-reader-phase" class="parchment-paper parchment-reader hidden">
+            <div style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(110,73,39,0.25); padding-bottom:10px;">
+              <div style="display:flex; align-items:center; gap:8px; color:#4A0E17;">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M12 4c2.5 2 3.8 4.4 3.8 6.8 0 2.7-1.7 4.7-3.8 6-2.1-1.3-3.8-3.3-3.8-6C8.2 8.4 9.5 6 12 4Z" />
+                  <path d="M8.5 10c-2 .4-3.2 1.8-3.2 3.6 0 2.2 2.2 4.1 6.7 5.4 4.5-1.3 6.7-3.2 6.7-5.4 0-1.8-1.2-3.2-3.2-3.6" />
+                </svg>
+                <span class="font-body" style="font-size:12px; font-weight:600;">نامه شوالیه رز</span>
+              </div>
+              <span id="letter-page-indicator" class="font-body tabular-nums" style="font-size:12px; font-weight:500; color:rgba(91,59,30,0.75);">صفحه ۱ از ۳</span>
+            </div>
+
+            <!-- Custom Minimalist No-Download Voiceover Player -->
+            <div id="voice-player-box" class="voice-player-box">
+              <p class="font-body" style="margin:0 0 8px; text-align:center; font-size:12px; font-weight:500; color:rgba(74,14,23,0.9);">
+                اگر دوست داری این صفحه را با صدای من بشنو
+              </p>
+              <audio id="letter-voice-audio" preload="auto" controlsList="nodownload noplaybackrate" class="hidden"></audio>
+              <div dir="ltr" style="display:flex; align-items:center; gap:12px;">
+                <button id="voice-play-btn" type="button" aria-label="پخش صدای صفحه" class="voice-play-btn">
+                  <svg id="voice-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="transform:translateX(1px);" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <svg id="voice-icon-pause" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                  </svg>
+                </button>
+                <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+                  <div style="position:relative; display:flex; height:20px; align-items:center;">
+                    <div style="height:6px; width:100%; overflow:hidden; border-radius:9999px; background:rgba(74,14,23,0.15);">
+                      <div id="voice-progress-fill" style="height:100%; width:0%; border-radius:9999px; background:#4A0E17; transition:width 0.1s linear;"></div>
+                    </div>
+                    <input id="voice-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="نوار پیشرفت صوت" style="position:absolute; inset:0; width:100%; height:100%; cursor:pointer; opacity:0;" />
+                  </div>
+                  <div class="font-body tabular-nums" style="display:flex; justify-content:space-between; font-size:11px; font-weight:500; color:rgba(91,59,30,0.8);">
+                    <span id="voice-time-current">00:00</span>
+                    <span id="voice-time-duration">--:--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="letter-scroll-body" class="parchment-scroll">
+              <div id="letter-page-content" class="letter-body-anim"></div>
+            </div>
+
+            <div id="letter-nav-controls" style="margin-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid rgba(110,73,39,0.25); padding-top:14px;"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. Discreet Rose Admin Trigger (Landing Scene Only) -->
+      <button id="rose-admin-btn" type="button" aria-label="نشان رز" class="rose-trigger-btn">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M16 6.5c3.4 2.4 4.8 5.4 4.8 8.2 0 3.3-2.2 5.7-4.8 7.2-2.6-1.5-4.8-3.9-4.8-7.2 0-2.8 1.4-5.8 4.8-8.2Z" />
+          <path d="M11.2 13c-2.4.4-3.8 2.1-3.8 4.3 0 2.7 2.6 5 8.6 6.7 6-1.7 8.6-4 8.6-6.7 0-2.2-1.4-3.9-3.8-4.3" />
+          <path d="M16 24v4" />
+        </svg>
+      </button>
+
+      <!-- 7. Admin Management Dashboard (No password gate; Google Auth required only to view/export cloud leads) -->
+      <div id="admin-dashboard" dir="rtl" class="admin-dashboard hidden">
+        <header style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid #1e293b; background:#11131a; padding:14px 24px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <h1 class="font-body" style="margin:0; font-size:16px; font-weight:600; color:#fff;">پنل مدیریت شوالیه رز</h1>
+            <span style="color:#475569;">·</span>
+            <span id="admin-lead-count" class="font-body tabular-nums" style="font-size:12px; color:#94a3b8;">۰ مخاطب</span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button id="admin-dash-close" type="button" style="min-height:40px; border-radius:8px; border:1px solid #334155; background:rgba(30,41,59,0.7); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#e2e8f0; cursor:pointer;">بستن</button>
+            <button id="admin-signout-btn" type="button" class="hidden" style="min-height:40px; border-radius:8px; border:1px solid rgba(136,19,55,0.6); background:rgba(76,5,25,0.5); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#fecdd3; cursor:pointer;">خروج</button>
+          </div>
+        </header>
+
+        <div style="flex:1; overflow-y:auto; padding:24px;">
+          <div id="admin-signin-box" style="max-width:26rem; margin:40px auto; border-radius:12px; border:1px solid #1e293b; background:#13161f; padding:28px; text-align:center;">
+            <h2 class="font-body" style="margin:0; font-size:16px; font-weight:600; color:#fff;">اتصال به پایگاه داده ابری مخاطبان</h2>
+            <p class="font-body" style="margin:10px 0 18px; font-size:13px; line-height:1.9; color:#94a3b8;">تمامی مخاطبان جدید بلافاصله به تلگرام ارسال می‌شوند. برای مشاهده جدول سوابق ابری، با حساب گوگل مدیر وارد شوید.</p>
+            <p id="admin-gate-error" class="error-msg hidden" style="margin-bottom:12px;"></p>
+            <button id="admin-google-btn" type="button" class="royal-pulse-btn" style="width:100%; font-size:13px;">ورود با حساب گوگل مدیر</button>
+          </div>
+
+          <div id="admin-table-wrap" class="hidden" style="max-width:72rem; margin:0 auto;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px;">
+              <input id="admin-search-input" type="search" placeholder="جستجو بر اساس نام، شماره تماس یا تاریخ..." style="min-height:42px; flex:1; min-width:220px; max-width:26rem; border-radius:8px; border:1px solid #1e293b; background:#13161f; padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:13px; color:#f1f5f9; outline:none;" />
+              <button id="admin-export-csv" type="button" style="min-height:42px; border-radius:8px; border:none; background:#F5E6D3; padding:8px 16px; font-family:Vazirmatn,sans-serif; font-size:12px; font-weight:600; color:#2A080D; cursor:pointer;">خروجی CSV (Export)</button>
+            </div>
+
+            <div style="overflow:hidden; border-radius:12px; border:1px solid #1e293b; background:#11131a;">
+              <div style="overflow-x:auto;">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>نام و نام خانوادگی</th>
+                      <th>شماره تماس</th>
+                      <th>تاریخ تولد / روز ویژه</th>
+                      <th>تاریخ و زمان ثبت</th>
+                      <th style="text-align:center;">عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-leads-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+      import {
+        GoogleAuthProvider,
+        getAuth,
+        onAuthStateChanged,
+        signInWithPopup,
+        signOut,
+      } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+      import {
+        Timestamp,
+        collection,
+        deleteDoc,
+        doc,
+        getFirestore,
+        limit,
+        onSnapshot,
+        orderBy,
+        query,
+        serverTimestamp,
+        setDoc,
+      } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+      /* ================= Configuration ================= */
+      const WEBHOOK_URL =
+        'https://script.google.com/macros/s/AKfycbzJBhstJvl8VdpWlIYttUDaJBbEmo20CYDU4xk1_NY_YrojqKFhsIE33opdiJRXcp7VGA/exec';
+
+      const ADMIN_EMAIL = 'farmeh9@gmail.com';
+
+      const firebaseConfig = {
+        projectId: 'gen-lang-client-0418201710',
+        appId: '1:954989353831:web:5d266647e4670b54a96dc2',
+        apiKey: 'AIzaSyCzZjoIuSebyNjQOJNKYxZsZjm4o_ynb9o',
+        authDomain: 'gen-lang-client-0418201710.firebaseapp.com',
+        storageBucket: 'gen-lang-client-0418201710.firebasestorage.app',
+        messagingSenderId: '954989353831',
+      };
+      const FIRESTORE_DB_ID = 'ai-studio-theroseknight-8a965e0a-d839-4b3a-9e47-c82d487c1a55';
+
+      const fbApp = initializeApp(firebaseConfig);
+      const db = getFirestore(fbApp, FIRESTORE_DB_ID);
+      const auth = getAuth(fbApp);
+      const googleProvider = new GoogleAuthProvider();
+
+      const VOICEOVER_URLS = {
+        1: './assets/1R.m4a',
+        2: './assets/2r.m4a',
+        3: './assets/3R.m4a',
+      };
+
+      const SCENE_CONFIG = {
+        1: { src: './assets/scene-1-gates.webp', ember: 0.45, dust: 0.72, rain: true },
+        2: { src: './assets/scene-2-library.webp', ember: 0.88, dust: 0.78, rain: false },
+        3: { src: './assets/scene-3-knight.webp', ember: 0.92, dust: 0.76, rain: false },
+        4: { src: './assets/scene-2-library.webp', ember: 0.7, dust: 0.85, rain: false },
+        5: { src: './assets/scene-5-healing.webp', ember: 0.88, dust: 0.74, rain: false },
+        6: { src: './assets/scene-7-letter.webp', ember: 0.48, dust: 0.82, rain: false },
+        7: { src: './assets/scene-7-letter.webp', ember: 0.68, dust: 0.78, rain: false },
+        8: { src: './assets/scene-7-letter.webp', ember: 0.45, dust: 0.75, rain: false },
+        9: { src: './assets/scene-3-knight.webp', ember: 0.85, dust: 0.8, rain: false },
+      };
+
+      /* ================= Helpers ================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeField(value, maxLen = 120) {
+        return String(value || '')
+          .replace(/[\u0000-\u001F\u007F<>]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, maxLen);
+      }
+
+      function normalizeDigits(raw) {
+        const fa = '۰۱۲۳۴۵۶۷۸۹';
+        const ar = '٠١٢٣٤٥٦٧٨٩';
+        return String(raw || '')
+          .replace(/[۰-۹]/g, (d) => String(fa.indexOf(d)))
+          .replace(/[٠-٩]/g, (d) => String(ar.indexOf(d)));
+      }
+
+      function sanitizeDocId(raw) {
+        const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
+        return cleaned.length >= 6 ? cleaned : `rk_${Date.now()}`;
+      }
+
+      function createSessionId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return `rk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      /* ================= Aggressive Image Preloader ================= */
+      const decodedImages = new Map();
+      function preloadAllImages() {
+        const urls = [...new Set(Object.values(SCENE_CONFIG).map((c) => c.src))];
+        urls.forEach((src) => {
+          if (decodedImages.has(src)) return;
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = src;
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {});
+          }
+          decodedImages.set(src, img);
+        });
+      }
+
+      /* ================= Web Audio Engine (Seamless Loops + 15% Ducking) ================= */
+      const SAMPLE_RATE = 22050;
+
+      function crossfadeLoop(left, right, fadeSamples) {
+        const n = left.length;
+        for (let i = 0; i < fadeSamples; i++) {
+          const t = i / fadeSamples;
+          const wIn = Math.sin(t * Math.PI * 0.5);
+          const wOut = Math.cos(t * Math.PI * 0.5);
+          const tailIdx = n - fadeSamples + i;
+          const lMix = left[i] * wIn + left[tailIdx] * wOut;
+          const rMix = right[i] * wIn + right[tailIdx] * wOut;
+          left[i] = left[tailIdx] = lMix;
+          right[i] = right[tailIdx] = rMix;
+        }
+      }
+
+      function toAudioBuffer(ctx, left, right, len) {
+        const buf = ctx.createBuffer(2, len, SAMPLE_RATE);
+        buf.getChannelData(0).set(left.subarray(0, len));
+        buf.getChannelData(1).set(right.subarray(0, len));
+        return buf;
+      }
+
+      function createLongRainFireBuffer(ctx) {
+        const duration = 36;
+        const total = Math.floor(SAMPLE_RATE * duration);
+        const fade = Math.floor(SAMPLE_RATE * 1.8);
+        const left = new Float32Array(total + fade);
+        const right = new Float32Array(total + fade);
+        let lpL = 0, lpR = 0, hpL = 0, hpR = 0, prevL = 0, prevR = 0, fireL = 0, fireR = 0;
+
+        for (let i = 0; i < left.length; i++) {
+          const t = i / SAMPLE_RATE;
+          const n1 = Math.random() * 2 - 1;
+          const n2 = Math.random() * 2 - 1;
+          lpL = lpL * 0.87 + n1 * 0.13;
+          lpR = lpR * 0.87 + n2 * 0.13;
+          hpL = 0.986 * (hpL + lpL - prevL);
+          hpR = 0.986 * (hpR + lpR - prevR);
+          prevL = lpL;
+          prevR = lpR;
+          const swell = 0.82 + 0.18 * Math.sin(t * 0.35) * Math.cos(t * 0.17);
+          fireL = fireL * 0.978 + (Math.random() * 2 - 1) * 0.022;
+          fireR = fireR * 0.978 + (Math.random() * 2 - 1) * 0.022;
+          const flicker = 0.82 + 0.18 * Math.sin(t * 2.7) * Math.cos(t * 1.15);
+          left[i] = hpL * 0.28 * swell + fireL * 1.18 * flicker;
+          right[i] = hpR * 0.28 * (1.06 - swell * 0.1) + fireR * 1.18 * flicker;
+        }
+
+        for (let c = 0; c < 180; c++) {
+          const start = Math.floor(Math.random() * (left.length - 1600));
+          const pan = Math.random();
+          const amp = 0.07 + Math.random() * 0.2;
+          const len = 140 + Math.floor(Math.random() * 440);
+          const step = (Math.PI * 2 * (950 + Math.random() * 2500)) / SAMPLE_RATE;
+          let ph = 0;
+          for (let k = 0; k < len; k++) {
+            ph += step;
+            const s = ((Math.random() * 2 - 1) * 0.62 + Math.sin(ph) * 0.38) * Math.exp((-k / len) * 6.8) * amp;
+            left[start + k] += s * (1 - pan * 0.45);
+            right[start + k] += s * (0.55 + pan * 0.45);
+          }
+        }
+        crossfadeLoop(left, right, fade);
+        return toAudioBuffer(ctx, left, right, total);
+      }
+
+      function createLongCelticBuffer(ctx) {
+        const duration = 48;
+        const total = Math.floor(SAMPLE_RATE * duration);
+        const fade = Math.floor(SAMPLE_RATE * 2.0);
+        const left = new Float32Array(total + fade);
+        const right = new Float32Array(total + fade);
+        const chords = [
+          [73.42, 110.0, 146.83, 220.0],
+          [65.41, 130.81, 196.0, 261.63],
+          [58.27, 116.54, 174.61, 233.08],
+          [55.0, 110.0, 164.81, 220.0],
+          [73.42, 110.0, 146.83, 261.63],
+          [87.31, 130.81, 174.61, 220.0],
+          [65.41, 130.81, 196.0, 246.94],
+          [55.0, 110.0, 146.83, 220.0],
+        ];
+        const phases = [0, 0, 0, 0];
+        const gains = [0.11, 0.08, 0.06, 0.04];
+
+        for (let i = 0; i < left.length; i++) {
+          const t = i / SAMPLE_RATE;
+          const pos = (t % duration) / 6.0;
+          const idx = Math.floor(pos) % chords.length;
+          const next = (idx + 1) % chords.length;
+          const frac = pos - Math.floor(pos);
+          const blend = frac > 0.8 ? (frac - 0.8) / 0.2 : 0;
+          let pad = 0;
+          for (let v = 0; v < 4; v++) {
+            const f = chords[idx][v] * (1 - blend) + chords[next][v] * blend;
+            phases[v] += (2 * Math.PI * f) / SAMPLE_RATE;
+            pad += Math.sin(phases[v]) * gains[v];
+          }
+          const out = pad * (0.72 + 0.28 * Math.sin(t * 0.42));
+          left[i] += out * 0.94;
+          right[i] += out * 1.02;
+        }
+
+        const addHarp = (timeSec, freq, amp, pan) => {
+          const start = Math.floor(timeSec * SAMPLE_RATE);
+          const len = Math.floor(SAMPLE_RATE * 3.3);
+          const w1 = (2 * Math.PI * freq) / SAMPLE_RATE;
+          for (let k = 0; k < len && start + k < left.length; k++) {
+            const tk = k / SAMPLE_RATE;
+            const env = (tk < 0.015 ? tk / 0.015 : 1) * Math.exp(-tk * 1.55);
+            const w = Math.sin(w1 * k) * 0.72 + Math.sin(w1 * 2 * k) * 0.2 * Math.exp(-tk * 2.4);
+            const val = w * env * amp;
+            left[start + k] += val * (1 - pan * 0.42);
+            right[start + k] += val * (0.58 + pan * 0.42);
+          }
+        };
+
+        const bars = [
+          [146.83, 220, 293.66, 349.23, 440, 329.63, 293.66, 220],
+          [130.81, 196, 261.63, 329.63, 392, 523.25, 392, 329.63],
+          [116.54, 174.61, 233.08, 293.66, 349.23, 466.16, 349.23, 293.66],
+          [110, 164.81, 220, 261.63, 329.63, 440, 329.63, 220],
+          [146.83, 220, 293.66, 349.23, 523.25, 440, 349.23, 293.66],
+          [174.61, 220, 261.63, 349.23, 440, 523.25, 440, 349.23],
+          [130.81, 196, 261.63, 329.63, 493.88, 523.25, 392, 329.63],
+          [110, 196, 293.66, 329.63, 440, 392, 329.63, 293.66],
+        ];
+        bars.forEach((notes, b) => {
+          notes.forEach((f, s) => addHarp(b * 6 + s * 0.72, f, s === 0 ? 0.19 : 0.15, 0.25 + ((s % 4) / 3) * 0.5));
+        });
+
+        crossfadeLoop(left, right, fade);
+        return toAudioBuffer(ctx, left, right, total);
+      }
+
+      function createDoorBuffer(ctx) {
+        const len = Math.floor(SAMPLE_RATE * 2.4);
+        const l = new Float32Array(len);
+        const r = new Float32Array(len);
+        let rumble = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / SAMPLE_RATE;
+          const n = Math.random() * 2 - 1;
+          rumble = rumble * 0.96 + n * 0.04;
+          const latch = t >= 0.03 && t < 0.25 ? Math.sin(2 * Math.PI * 190 * (t - 0.03)) * Math.exp(-(t - 0.03) * 18) * 0.45 : 0;
+          const creak = t >= 0.2 && t < 2.0 ? Math.sin(2 * Math.PI * 74 * (t - 0.2)) * Math.sin(((t - 0.2) / 1.8) * Math.PI) * 0.25 : 0;
+          const s = latch + creak + rumble * Math.sin(Math.min(1, t / 2.2) * Math.PI) * 0.85;
+          l[i] = s * 0.95;
+          r[i] = s * 1.02;
+        }
+        return toAudioBuffer(ctx, l, r, len);
+      }
+
+      function createWaxBuffer(ctx) {
+        const len = Math.floor(SAMPLE_RATE * 0.82);
+        const l = new Float32Array(len);
+        const r = new Float32Array(len);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / SAMPLE_RATE;
+          const n = Math.random() * 2 - 1;
+          lp = lp * 0.72 + n * 0.28;
+          const snap = t >= 0.04 && t < 0.2 ? n * Math.exp(-(t - 0.04) * 36) * 0.55 : 0;
+          const rustle = t >= 0.14 ? lp * Math.sin(Math.min(1, (t - 0.14) / 0.68) * Math.PI) * 0.42 : 0;
+          l[i] = (snap + rustle) * 0.95;
+          r[i] = (snap + rustle) * 1.05;
+        }
+        return toAudioBuffer(ctx, l, r, len);
+      }
+
+      function createPageBuffer(ctx) {
+        const len = Math.floor(SAMPLE_RATE * 0.38);
+        const l = new Float32Array(len);
+        const r = new Float32Array(len);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / SAMPLE_RATE;
+          lp = lp * 0.78 + (Math.random() * 2 - 1) * 0.22;
+          const s = lp * Math.sin((t / 0.38) * Math.PI) * 0.42;
+          l[i] = s * 0.9;
+          r[i] = s * 0.95;
+        }
+        return toAudioBuffer(ctx, l, r, len);
+      }
+
+      const audioEngine = {
+        ctx: null,
+        master: null,
+        duck: null,
+        bgmGain: null,
+        ambGain: null,
+        sfxGain: null,
+        bgmBuf: null,
+        ambBuf: null,
+        doorBuf: null,
+        waxBuf: null,
+        pageBuf: null,
+        started: false,
+        muted: false,
+        voPreloaded: false,
+        targets: { bgm: 0.42, amb: 0.34 },
+
+        ensureCtx() {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            this.ctx = new Ctx();
+            this.master = this.ctx.createGain();
+            this.duck = this.ctx.createGain();
+            this.bgmGain = this.ctx.createGain();
+            this.ambGain = this.ctx.createGain();
+            this.sfxGain = this.ctx.createGain();
+            this.bgmGain.gain.value = 0;
+            this.ambGain.gain.value = 0;
+            this.bgmGain.connect(this.duck);
+            this.ambGain.connect(this.duck);
+            this.duck.connect(this.master);
+            this.sfxGain.connect(this.master);
+            this.master.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        },
+
+        async unlockAndStart() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            try { await ctx.resume(); } catch (_) {}
+          }
+          if (!this.doorBuf) this.doorBuf = createDoorBuffer(ctx);
+          if (!this.waxBuf) this.waxBuf = createWaxBuffer(ctx);
+          if (!this.pageBuf) this.pageBuf = createPageBuffer(ctx);
+          if (this.started) return;
+
+          if (!this.bgmBuf) this.bgmBuf = createLongCelticBuffer(ctx);
+          if (!this.ambBuf) this.ambBuf = createLongRainFireBuffer(ctx);
+
+          const bgmSrc = ctx.createBufferSource();
+          bgmSrc.buffer = this.bgmBuf;
+          bgmSrc.loop = true;
+          bgmSrc.connect(this.bgmGain);
+          bgmSrc.start(0);
+
+          const ambSrc = ctx.createBufferSource();
+          ambSrc.buffer = this.ambBuf;
+          ambSrc.loop = true;
+          ambSrc.connect(this.ambGain);
+          ambSrc.start(0);
+
+          this.started = true;
+          const now = ctx.currentTime;
+          this.bgmGain.gain.setTargetAtTime(this.targets.bgm, now, 0.75);
+          this.ambGain.gain.setTargetAtTime(this.targets.amb, now, 0.65);
+          if (!this.muted) this.oneShot(this.doorBuf, 0.68);
+        },
+
+        oneShot(buf, vol) {
+          if (!this.ctx || !buf || this.muted) return;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const g = this.ctx.createGain();
+          g.gain.value = vol;
+          src.connect(g);
+          g.connect(this.sfxGain);
+          src.start();
+        },
+
+        setSceneMix(sc) {
+          if (sc === 1) this.targets = { bgm: 0.36, amb: 0.38 };
+          else if (sc >= 2 && sc <= 5) this.targets = { bgm: 0.44, amb: 0.34 };
+          else this.targets = { bgm: 0.48, amb: 0.26 };
+          if (!this.ctx || !this.started) return;
+          const now = this.ctx.currentTime;
+          this.bgmGain.gain.setTargetAtTime(this.targets.bgm, now, 0.45);
+          this.ambGain.gain.setTargetAtTime(this.targets.amb, now, 0.45);
+        },
+
+        setDucking(active) {
+          if (!this.ctx || !this.duck) return;
+          const now = this.ctx.currentTime;
+          this.duck.gain.cancelScheduledValues(now);
+          this.duck.gain.setTargetAtTime(active ? 0.15 : 1.0, now, active ? 0.14 : 0.28);
+        },
+
+        playWaxBreak() {
+          const ctx = this.ensureCtx();
+          if (ctx && !this.waxBuf) this.waxBuf = createWaxBuffer(ctx);
+          this.oneShot(this.waxBuf, 0.65);
+        },
+
+        playPageTurn() {
+          const ctx = this.ensureCtx();
+          if (ctx && !this.pageBuf) this.pageBuf = createPageBuffer(ctx);
+          this.oneShot(this.pageBuf, 0.55);
+        },
+
+        preloadVoiceovers() {
+          if (this.voPreloaded) return;
+          this.voPreloaded = true;
+          Object.values(VOICEOVER_URLS).forEach((url) => {
+            const a = new Audio();
+            a.preload = 'auto';
+            a.src = url;
+            a.load();
+          });
+        },
+
+        toggleMute() {
+          this.muted = !this.muted;
+          const ctx = this.ensureCtx();
+          if (ctx && this.master) {
+            this.master.gain.setTargetAtTime(this.muted ? 0 : 1, ctx.currentTime, 0.12);
+          }
+          return this.muted;
+        },
+      };
+
+      /* ================= Particle Canvas & Parallax ================= */
+      const state = {
+        scene: 1,
+        sessionId: createSessionId(),
+        name: '',
+        birthdate: '',
+        phone: '',
+        submitting: false,
+        letterPage: 1,
+        completedSent: false,
+        audioStarted: false,
+        promptDismissed: false,
+        parallax: { x: 0, y: 0, tx: 0, ty: 0 },
+        leads: [],
+        unsubLeads: null,
+        confirmDeleteId: null,
+      };
+
+      window.addEventListener('pointermove', (e) => {
+        state.parallax.tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+        state.parallax.ty = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+      }, { passive: true });
+
+      window.addEventListener('deviceorientation', (e) => {
+        if (e.gamma === null || e.beta === null) return;
+        state.parallax.tx = Math.max(-1, Math.min(1, e.gamma / 30));
+        state.parallax.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+      }, { passive: true });
+
+      const paintingFrame = document.getElementById('painting-frame');
+      const canvas = document.getElementById('particle-canvas');
+      const c2d = canvas.getContext('2d');
+      let cw = (canvas.width = window.innerWidth);
+      let ch = (canvas.height = window.innerHeight);
+      window.addEventListener('resize', () => {
+        cw = canvas.width = window.innerWidth;
+        ch = canvas.height = window.innerHeight;
+      });
+
+      const particles = [];
+      for (let i = 0; i < 44; i++) particles.push({ x: Math.random() * cw, y: Math.random() * ch, vx: (Math.random() - 0.5) * 0.18, vy: -0.06 - Math.random() * 0.14, size: 1 + Math.random() * 2.2, alpha: 0.15 + Math.random() * 0.45, phase: Math.random() * 6.28, kind: 'dust' });
+      for (let i = 0; i < 28; i++) particles.push({ x: Math.random() * cw, y: ch * (0.45 + Math.random() * 0.55), vx: (Math.random() - 0.5) * 0.35, vy: -0.4 - Math.random() * 0.85, size: 1.2 + Math.random() * 2.4, alpha: 0.3 + Math.random() * 0.6, phase: Math.random() * 6.28, kind: 'ember' });
+      for (let i = 0; i < 48; i++) particles.push({ x: Math.random() * cw, y: Math.random() * ch, vx: -1.4, vy: 9 + Math.random() * 5, size: 10 + Math.random() * 14, alpha: 0.08 + Math.random() * 0.14, phase: Math.random() * 6.28, kind: 'rain' });
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let frameTick = 0;
+      function animateLoop() {
+        state.parallax.x += (state.parallax.tx - state.parallax.x) * 0.075;
+        state.parallax.y += (state.parallax.ty - state.parallax.y) * 0.075;
+        if (!reduceMotion && paintingFrame) {
+          paintingFrame.style.transform = `translate3d(${state.parallax.x * -6}px, ${state.parallax.y * -4}px, 0)`;
+        }
+        if (!reduceMotion && c2d) {
+          frameTick += 0.018;
+          c2d.clearRect(0, 0, cw, ch);
+          const cfg = SCENE_CONFIG[state.scene];
+          for (const p of particles) {
+            if (p.kind === 'dust') {
+              p.x += p.vx + Math.sin(frameTick + p.phase) * 0.14;
+              p.y += p.vy;
+              if (p.y < -10) { p.y = ch + 10; p.x = Math.random() * cw; }
+              if (p.x < -10) p.x = cw + 10;
+              if (p.x > cw + 10) p.x = -10;
+              const dx = p.x - state.parallax.x * 18;
+              const dy = p.y - state.parallax.y * 18;
+              const pulse = 0.65 + 0.35 * Math.sin(frameTick * 1.4 + p.phase);
+              c2d.beginPath();
+              c2d.arc(dx, dy, p.size, 0, Math.PI * 2);
+              c2d.fillStyle = `rgba(245, 224, 185, ${p.alpha * cfg.dust * pulse})`;
+              c2d.fill();
+            } else if (p.kind === 'ember') {
+              p.x += p.vx + Math.sin(frameTick * 2 + p.phase) * 0.28;
+              p.y += p.vy;
+              if (p.y < ch * 0.15) { p.y = ch + 8; p.x = cw * (0.2 + Math.random() * 0.65); }
+              const dx = p.x - state.parallax.x * 26;
+              const dy = p.y - state.parallax.y * 26;
+              const fade = Math.max(0, Math.min(1, (p.y - ch * 0.15) / (ch * 0.45)));
+              const glow = 0.65 + 0.35 * Math.sin(frameTick * 4 + p.phase);
+              const g = c2d.createRadialGradient(dx, dy, 0, dx, dy, p.size * 3.2);
+              g.addColorStop(0, `rgba(255, 206, 120, ${p.alpha * cfg.ember * fade * glow})`);
+              g.addColorStop(0.45, `rgba(214, 84, 34, ${p.alpha * 0.65 * cfg.ember * fade * glow})`);
+              g.addColorStop(1, 'rgba(74, 14, 23, 0)');
+              c2d.beginPath();
+              c2d.arc(dx, dy, p.size * 3.2, 0, Math.PI * 2);
+              c2d.fillStyle = g;
+              c2d.fill();
+            } else if (p.kind === 'rain' && cfg.rain) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.y > ch + 20) { p.y = -20; p.x = Math.random() * (cw + 120); }
+              const dx = p.x - state.parallax.x * 32;
+              const dy = p.y - state.parallax.y * 12;
+              c2d.beginPath();
+              c2d.moveTo(dx, dy);
+              c2d.lineTo(dx - 2.5, dy + p.size);
+              c2d.strokeStyle = `rgba(184, 198, 220, ${p.alpha})`;
+              c2d.lineWidth = 1;
+              c2d.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(animateLoop);
+      }
+      requestAnimationFrame(animateLoop);
+
+      /* ================= Backend & Firestore Tracking ================= */
+      async function postWebhook(body, maxWaitMs = 1400) {
+        try {
+          const p = fetch(WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(body),
+            keepalive: true,
+          });
+          await Promise.race([p, new Promise((r) => setTimeout(r, maxWaitMs))]);
+        } catch (_) {}
+      }
+
+      async function saveLeadData(payload) {
+        const leadId = sanitizeDocId(`${payload.sessionId}_${Date.now()}`);
+        const docData = {
+          name: payload.name.slice(0, 80),
+          birthdate: payload.birthdate.slice(0, 80),
+          phone: payload.phone.replace(/[^0-9+]/g, '').slice(0, 24),
+          sessionId: sanitizeDocId(payload.sessionId).slice(0, 80),
+          createdAt: serverTimestamp(),
+        };
+        await Promise.all([
+          setDoc(doc(db, 'leads', leadId), docData).catch(() => {}),
+          postWebhook({ action: 'register', ...payload, submittedAt: new Date().toISOString() }, 1400),
+          new Promise((r) => setTimeout(r, 480)),
+        ]);
+      }
+
+      async function trackCompletion() {
+        const cid = sanitizeDocId(`${state.sessionId}_${Date.now()}`);
+        const docData = {
+          sessionId: sanitizeDocId(state.sessionId).slice(0, 80),
+          completedAt: serverTimestamp(),
+        };
+        if (state.name.trim()) docData.name = state.name.trim().slice(0, 80);
+        await Promise.all([
+          setDoc(doc(db, 'completions', cid), docData).catch(() => {}),
+          postWebhook({ action: 'complete', sessionId: state.sessionId, name: state.name.trim() }),
+        ]);
+      }
+
+      /* ================= Audio Controls & Top Tooltip ================= */
+      const audioPromptBtn = document.getElementById('audio-prompt-btn');
+      const audioToggleBtn = document.getElementById('audio-toggle-btn');
+      const iconVolOn = document.getElementById('icon-volume-on');
+      const iconVolOff = document.getElementById('icon-volume-off');
+
+      async function startAudioIfNeeded() {
+        if (state.audioStarted) return;
+        state.audioStarted = true;
+        await audioEngine.unlockAndStart();
+      }
+
+      function dismissAudioPrompt() {
+        if (state.promptDismissed) return;
+        state.promptDismissed = true;
+        if (audioPromptBtn) {
+          audioPromptBtn.classList.add('is-fading');
+          setTimeout(() => audioPromptBtn.remove(), 360);
+        }
+      }
+
+      function syncMuteIcons() {
+        const m = audioEngine.muted;
+        iconVolOn.classList.toggle('hidden', m);
+        iconVolOff.classList.toggle('hidden', !m);
+        audioToggleBtn.setAttribute('aria-label', m ? 'روشن کردن صدا' : 'بی‌صدا کردن محیط');
+      }
+
+      async function handleAudioToggle() {
+        const wasStarted = state.audioStarted;
+        dismissAudioPrompt();
+        if (!wasStarted) {
+          await startAudioIfNeeded();
+          if (audioEngine.muted) audioEngine.toggleMute();
+          syncMuteIcons();
+          return;
+        }
+        audioEngine.toggleMute();
+        syncMuteIcons();
+      }
+
+      audioPromptBtn.addEventListener('click', handleAudioToggle);
+      audioToggleBtn.addEventListener('click', handleAudioToggle);
+
+      function onGlobalFirstInteraction(ev) {
+        if (ev.target instanceof Element && ev.target.closest('#audio-toggle-wrap')) return;
+        void startAudioIfNeeded();
+        window.removeEventListener('pointerdown', onGlobalFirstInteraction);
+        window.removeEventListener('keydown', onGlobalFirstInteraction);
+      }
+      window.addEventListener('pointerdown', onGlobalFirstInteraction, { passive: true });
+      window.addEventListener('keydown', onGlobalFirstInteraction, { passive: true });
+
+      /* ================= Scene Management & Letter Stage ================= */
+      const backdropEl = document.getElementById('scene-backdrop');
+      const storyStageEl = document.getElementById('story-stage');
+      const storyPanelEl = document.getElementById('story-panel');
+      const letterStageEl = document.getElementById('letter-stage');
+      const roseAdminBtn = document.getElementById('rose-admin-btn');
+
+      function updateBackdrop(sc) {
+        const isLetter = sc === 8;
+        backdropEl.classList.toggle('hidden', isLetter);
+        storyStageEl.classList.toggle('hidden', isLetter);
+        letterStageEl.classList.toggle('hidden', !isLetter);
+        roseAdminBtn.classList.toggle('hidden', sc !== 1);
+        if (!isLetter) {
+          const targetSrc = SCENE_CONFIG[sc].src;
+          document.querySelectorAll('.painting-img').forEach((img) => {
+            img.classList.toggle('is-active', img.getAttribute('data-src') === targetSrc);
+          });
+        }
+      }
+
+      let scene1Timer = null;
+      function goToScene(sc) {
+        state.scene = sc;
+        audioEngine.setSceneMix(sc);
+        if (sc >= 6) audioEngine.preloadVoiceovers();
+        if (sc !== 8) {
+          stopVoiceover();
+          audioEngine.setDucking(false);
+        }
+        updateBackdrop(sc);
+        if (sc === 8) {
+          startLetterEnvelope();
+        } else {
+          renderStoryPanel(sc);
+        }
+      }
+
+      function renderStoryPanel(sc) {
+        if (scene1Timer) { clearTimeout(scene1Timer); scene1Timer = null; }
+        const corners = '<span class="filigree filigree-tr"></span><span class="filigree filigree-tl"></span><span class="filigree filigree-br"></span><span class="filigree filigree-bl"></span>';
+        storyPanelEl.style.animation = 'none';
+        void storyPanelEl.offsetWidth;
+        storyPanelEl.style.animation = 'panelRise 0.65s cubic-bezier(0.16, 1, 0.3, 1)';
+
+        if (sc === 1) {
+          storyPanelEl.innerHTML = `${corners}
+            <div style="text-align:right;">
+              <div class="scene1-box">
+                <p class="font-display" style="margin:0; font-size:21px; line-height:1.7; color:#F5E6D3;">به خونه خوش امدی جنگجوی خسته</p>
+              </div>
+              <div id="scene1-second" class="hidden" style="margin-top:16px;">
+                <p class="font-body" style="margin:0 0 20px; font-size:16px; line-height:2; color:rgba(245,230,211,0.92);">چند لحظه شمشیرت رو زمین بذار... می خوام روی زخم هات مرهم بذارم</p>
+                <div style="display:flex; justify-content:flex-end;">
+                  <button id="btn-enter-sanctuary" type="button" class="royal-pulse-btn">ورود به پناهگاه</button>
+                </div>
+              </div>
+            </div>`;
+          scene1Timer = setTimeout(() => {
+            const box2 = document.getElementById('scene1-second');
+            if (box2) {
+              box2.classList.remove('hidden');
+              box2.style.animation = 'panelRise 0.75s cubic-bezier(0.16, 1, 0.3, 1)';
+            }
+          }, 1500);
+          document.getElementById('btn-enter-sanctuary').addEventListener('click', async () => {
+            await startAudioIfNeeded();
+            goToScene(2);
+          });
+        } else if (sc === 2) {
+          storyPanelEl.innerHTML = `${corners}
+            <form id="form-name" novalidate style="text-align:right;">
+              <label for="inp-name" class="font-body" style="display:block; margin-bottom:18px; font-size:18px; font-weight:500; line-height:1.8;">دوست داری با چه اسمی صدات بزنم، دوست من؟</label>
+              <div style="display:flex; gap:10px; align-items:stretch;">
+                <input id="inp-name" type="text" class="sanctuary-input" placeholder="نام تو..." autocomplete="given-name" value="${escapeHtml(state.name)}" autofocus />
+                <button type="submit" aria-label="ادامه" class="royal-pulse-btn" style="min-width:54px; padding:12px 16px;">←</button>
+              </div>
+              <p id="err-name" class="error-msg hidden" role="alert"></p>
+            </form>`;
+          document.getElementById('form-name').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = sanitizeField(document.getElementById('inp-name').value, 80);
+            const err = document.getElementById('err-name');
+            if (!val) {
+              err.textContent = 'لطفاً نامت را بنویس تا شوالیه تو را صدا بزند.';
+              err.classList.remove('hidden');
+              return;
+            }
+            state.name = val;
+            goToScene(3);
+          });
+        } else if (sc === 3) {
+          storyPanelEl.innerHTML = `${corners}
+            <div style="text-align:right;">
+              <p class="font-body" style="margin:0 0 20px; white-space:pre-line; font-size:16px; line-height:2; color:rgba(245,230,211,0.95);">(آرام و زمزمه وار اسمت را تکرار می کنم)\nچه اسم با شکوهی ! تا ابد در قلب شوالیه حک شد</p>
+              <div style="display:flex; justify-content:flex-end;">
+                <button id="btn-scene3" type="button" class="royal-pulse-btn">مچکرم شوالیه</button>
+              </div>
+            </div>`;
+          document.getElementById('btn-scene3').addEventListener('click', () => goToScene(4));
+        } else if (sc === 4) {
+          storyPanelEl.innerHTML = `${corners}
+            <form id="form-birth" novalidate style="text-align:right;">
+              <label for="inp-birth" class="font-body" style="display:block; margin-bottom:14px; font-size:18px; font-weight:500; line-height:1.8;">چه روزی از روزهای سال با آمدنت جهان را زیباتر کردی؟</label>
+              <input id="inp-birth" type="text" dir="rtl" class="sanctuary-input" placeholder="مثال: ۳ بهمن ۱۳۹۴" value="${escapeHtml(state.birthdate)}" autofocus />
+              <p class="font-body" style="margin:8px 0 0; font-size:12px; line-height:1.8; color:rgba(245,230,211,0.7);">می‌توانی روز، ماه و سال تولدت را به حروف یا عدد بنویسی.</p>
+              <p id="err-birth" class="error-msg hidden" role="alert"></p>
+              <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                <button type="submit" class="royal-pulse-btn">ادامه</button>
+              </div>
+            </form>`;
+          document.getElementById('form-birth').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = sanitizeField(document.getElementById('inp-birth').value, 80);
+            const err = document.getElementById('err-birth');
+            if (val.length < 2) {
+              err.textContent = 'لطفاً روز و ماه تولدت را بنویس.';
+              err.classList.remove('hidden');
+              return;
+            }
+            state.birthdate = val;
+            goToScene(5);
+          });
+        } else if (sc === 5) {
+          storyPanelEl.innerHTML = `${corners}
+            <div style="text-align:right;">
+              <p class="font-body" style="margin:0 0 20px; white-space:pre-line; font-size:16px; line-height:2; color:rgba(245,230,211,0.95);">(پارچه سفیدی را دور زخم دستت بستم و بعد با لبخند بهت نگاه کردم)\nجهان واقعاً خوشبخته که تو رو داره، ${escapeHtml(state.name)}</p>
+              <div style="display:flex; justify-content:flex-end;">
+                <button id="btn-scene5" type="button" class="royal-pulse-btn">ادامه</button>
+              </div>
+            </div>`;
+          document.getElementById('btn-scene5').addEventListener('click', () => goToScene(6));
+        } else if (sc === 6) {
+          storyPanelEl.innerHTML = `${corners}
+            <form id="form-phone" novalidate style="text-align:right;">
+              <label for="inp-phone" class="font-body" style="display:block; margin-bottom:18px; font-size:18px; font-weight:500; line-height:1.8;">کجا نامه‌ها را به دستت برسونم؟</label>
+              <input id="inp-phone" type="tel" inputmode="tel" dir="ltr" class="sanctuary-input tabular-nums" style="text-align:center; font-size:18px; letter-spacing:0.06em;" placeholder="09166275770" value="${escapeHtml(state.phone)}" autocomplete="tel" autofocus />
+              <p id="err-phone" class="error-msg hidden" role="alert"></p>
+              <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+                <button id="btn-phone-submit" type="submit" class="royal-pulse-btn">ثبت و ادامه</button>
+              </div>
+            </form>`;
+          document.getElementById('form-phone').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (state.submitting) return;
+            const norm = sanitizeField(normalizeDigits(document.getElementById('inp-phone').value).replace(/[^\d+]/g, ''), 24);
+            const err = document.getElementById('err-phone');
+            if (norm.length < 10) {
+              err.textContent = 'لطفاً شماره تماس معتبری وارد کن (مثلاً 09166275770).';
+              err.classList.remove('hidden');
+              return;
+            }
+            state.phone = norm;
+            state.submitting = true;
+            const btn = document.getElementById('btn-phone-submit');
+            btn.disabled = true;
+            btn.textContent = 'در حال مهر و موم نامه...';
+            await saveLeadData({
+              sessionId: state.sessionId,
+              name: state.name,
+              birthdate: state.birthdate,
+              phone: norm,
+            });
+            state.submitting = false;
+            goToScene(7);
+          });
+        } else if (sc === 7) {
+          storyPanelEl.innerHTML = `${corners}
+            <div style="text-align:right;">
+              <p class="font-body" style="margin:0 0 20px; white-space:pre-line; font-size:16px; line-height:2; color:rgba(245,230,211,0.95);">(با احترام و اطمینان، آرام سرم را یک‌بار پایین می‌آورم و لبخند می‌زنم. کاغذ کاهی پاکت نامه ای را از جیب شنل سرخم بیرون می‌آورم و به دستت می‌سپارم)\n${escapeHtml(state.name)} اولین نامه‌ات همین حالا اینجاست،</p>
+              <div style="display:flex; justify-content:flex-end;">
+                <button id="btn-scene7" type="button" class="royal-pulse-btn">خواندن اولین نامه ❤️</button>
+              </div>
+            </div>`;
+          document.getElementById('btn-scene7').addEventListener('click', () => goToScene(8));
+        } else if (sc === 9) {
+          storyPanelEl.innerHTML = `${corners}
+            <div style="text-align:center;">
+              <div class="scene1-box" style="margin-bottom:22px; padding:18px 20px;">
+                <p class="font-display" style="margin:0; font-size:21px; line-height:1.7; color:#F5E6D3;">به خانواده ی شوالیه رز خوش آمدی، ${escapeHtml(state.name || 'دوست عزیز')}</p>
+              </div>
+              <button id="btn-restart-all" type="button" class="royal-pulse-btn">بازخوانی نامه از اول</button>
+            </div>`;
+          document.getElementById('btn-restart-all').addEventListener('click', () => {
+            state.name = '';
+            state.birthdate = '';
+            state.phone = '';
+            state.completedSent = false;
+            goToScene(1);
+          });
+        }
+      }
+
+      /* ================= Scene 8: Letter & Voiceover Player ================= */
+      const envPhase = document.getElementById('envelope-phase');
+      const readerPhase = document.getElementById('letter-reader-phase');
+      const envFlap = document.getElementById('envelope-flap');
+      const envRecip = document.getElementById('envelope-recipient');
+      const waxWrap = document.getElementById('wax-seal-wrap');
+      const waxCrack = document.getElementById('wax-crack-line');
+      const pageInd = document.getElementById('letter-page-indicator');
+      const pageContent = document.getElementById('letter-page-content');
+      const pageNav = document.getElementById('letter-nav-controls');
+      const scrollBody = document.getElementById('letter-scroll-body');
+
+      const voiceAudio = document.getElementById('letter-voice-audio');
+      const voicePlayBtn = document.getElementById('voice-play-btn');
+      const voiceIconPlay = document.getElementById('voice-icon-play');
+      const voiceIconPause = document.getElementById('voice-icon-pause');
+      const voiceSeek = document.getElementById('voice-seek');
+      const voiceFill = document.getElementById('voice-progress-fill');
+      const voiceCurr = document.getElementById('voice-time-current');
+      const voiceDur = document.getElementById('voice-time-duration');
+
+      function stopVoiceover() {
+        voiceAudio.pause();
+        voiceAudio.currentTime = 0;
+        voiceIconPlay.classList.remove('hidden');
+        voiceIconPause.classList.add('hidden');
+        voiceFill.style.width = '0%';
+        voiceCurr.textContent = '00:00';
+        voiceSeek.value = '0';
+        audioEngine.setDucking(false);
+      }
+
+      voiceAudio.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(voiceAudio.duration)) {
+          voiceDur.textContent = formatTime(voiceAudio.duration);
+          voiceSeek.max = String(voiceAudio.duration);
+        }
+      });
+
+      voiceAudio.addEventListener('timeupdate', () => {
+        const d = voiceAudio.duration || 0;
+        const c = voiceAudio.currentTime || 0;
+        voiceCurr.textContent = formatTime(c);
+        voiceSeek.value = String(c);
+        voiceFill.style.width = d > 0 ? `${Math.min(100, (c / d) * 100)}%` : '0%';
+      });
+
+      voiceAudio.addEventListener('play', () => {
+        voiceIconPlay.classList.add('hidden');
+        voiceIconPause.classList.remove('hidden');
+        audioEngine.setDucking(true);
+      });
+
+      voiceAudio.addEventListener('pause', () => {
+        voiceIconPlay.classList.remove('hidden');
+        voiceIconPause.classList.add('hidden');
+        audioEngine.setDucking(false);
+      });
+
+      voiceAudio.addEventListener('ended', () => {
+        stopVoiceover();
+      });
+
+      voicePlayBtn.addEventListener('click', async () => {
+        if (!voiceAudio.paused) {
+          voiceAudio.pause();
+          return;
+        }
+        try {
+          await startAudioIfNeeded();
+          await voiceAudio.play();
+        } catch (_) {
+          audioEngine.setDucking(false);
+        }
+      });
+
+      voiceSeek.addEventListener('input', (e) => {
+        const t = Number(e.target.value);
+        if (Number.isFinite(t)) voiceAudio.currentTime = t;
+      });
+
+      document.getElementById('voice-player-box').addEventListener('contextmenu', (e) => e.preventDefault());
+
+      const LETTER_PAGES_HTML = {
+        1: `<div class="font-handwriting" style="text-align:right; font-size:21px; line-height:2.35; color:#261411;">
+              <p style="font-weight:700; color:#4A0E17; margin:0 0 14px;">به دوست عزیزم؛</p>
+              <p style="margin:0;">از اعماق قلبم خوشحالم که با تو آشنا شدم. انگار سرنوشت مقدر کرده بود که یک روز، در این لحظات ما با همدیگر آشنا شویم. درهمان ثانیه ی اول محو چشم های تو شدم. نگاه عمیق و پرمعنایی داری. بعد لبخند تو. حس کردم حتی با چند ثانیه از لبخندت نوری تسکین دهنده به جهان تابیده شد. همه ی جزئیات درباره تو زیبا و به یاد ماندنی هستند؛ ولی می دانی من بیش از همه چه چیز را تحسین می کنم ؟ زخم های تو... ردهایی درخشان که روی روح و جسم برجای مانده. می پرسی مگر زخم هم زیبایی دارد ؟</p>
+            </div>`,
+        2: `<div class="font-handwriting" style="text-align:right; font-size:21px; line-height:2.35; color:#261411;">
+              <p style="margin:0 0 16px;">هنر زاده ی رنج است. از شکستگی های ما نور ساطع و روح عمیق تر می شود . گواهی و نشان رسالت ما هستند . نشان اینکه در جنگ با مشکلات زندگی زخمی شدیم ولی درخشنده و قدرتمند تر از همیشه شمشیر را رو به آسمان بلند کردیم. کم نیاوردیم و تا آخرین نفس ادامه خواهیم داد . برای آرزوهایی که جانمان را برایشان می دهیم. با تمام وجودم بهت افتخار می کنم. همیشه این جمله رو با خود تکرار می کنم و باعث دلگرمی من می شود . اکنون آن را به تو هدیه می دهم:</p>
+              <p style="margin:0; padding:8px 0; text-align:center; font-size:23px; font-weight:700; color:#4A0E17;">&lt;&lt; از سرخیِ زخم، رز رویید &gt;&gt;</p>
+            </div>`,
+        3: `<div class="font-handwriting" style="text-align:right; font-size:22px; line-height:2.45; color:#261411;">
+              <p style="margin:0 0 14px;">از این ثانیه، من، شوالیه رز، کنارت هستم و دیگر قرار نیست در مسیرت تنها باشی.</p>
+              <p style="margin:0 0 14px;">شوالیه‌ت هر لحظه کنارت خواهد ماند.</p>
+              <p style="margin:0 0 18px;">با تمام روحم بهت یقین دارم</p>
+              <div style="text-align:left; color:#4A0E17;">
+                <p style="margin:0;">با احترام و محبت</p>
+                <p style="margin:4px 0 0; font-size:25px; font-weight:700;">شوالیه رز</p>
+              </div>
+            </div>`,
+      };
+
+      function renderLetterPage(p) {
+        state.letterPage = p;
+        stopVoiceover();
+        voiceDur.textContent = '--:--';
+        voiceAudio.src = VOICEOVER_URLS[p];
+        voiceAudio.load();
+
+        pageInd.textContent = `صفحه ${p === 1 ? '۱' : p === 2 ? '۲' : '۳'} از ۳`;
+        pageContent.style.animation = 'none';
+        void pageContent.offsetWidth;
+        pageContent.style.animation = 'pageFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        pageContent.innerHTML = LETTER_PAGES_HTML[p];
+        scrollBody.scrollTop = 0;
+
+        let navHtml = p > 1 ? `<button id="btn-prev-page" type="button" class="letter-nav-secondary">صفحه قبل</button>` : '<span></span>';
+        if (p === 1) navHtml += `<button id="btn-next-page" type="button" class="letter-nav-primary">صفحه بعد</button>`;
+        else if (p === 2) navHtml += `<button id="btn-next-page" type="button" class="letter-nav-primary">ورق زدن</button>`;
+        else navHtml += `<button id="btn-finish-letter" type="button" class="letter-nav-primary">مشتاق نامه ی بعدی هستم 💌</button>`;
+        pageNav.innerHTML = navHtml;
+
+        const prevBtn = document.getElementById('btn-prev-page');
+        if (prevBtn) prevBtn.addEventListener('click', () => { audioEngine.playPageTurn(); renderLetterPage(p - 1); });
+        const nextBtn = document.getElementById('btn-next-page');
+        if (nextBtn) nextBtn.addEventListener('click', () => { audioEngine.playPageTurn(); renderLetterPage(p + 1); });
+        const finBtn = document.getElementById('btn-finish-letter');
+        if (finBtn) finBtn.addEventListener('click', () => goToScene(9));
+
+        if (p === 3 && !state.completedSent) {
+          state.completedSent = true;
+          void trackCompletion();
+        }
+      }
+
+      function startLetterEnvelope() {
+        envRecip.textContent = `برای ${state.name || 'دوست عزیز'}`;
+        envPhase.classList.remove('hidden');
+        readerPhase.classList.add('hidden');
+        envPhase.style.opacity = '1';
+        envPhase.style.transform = 'scale(1)';
+        envFlap.style.transform = 'rotateX(0deg)';
+        waxWrap.style.opacity = '1';
+        waxWrap.style.transform = 'scale(1)';
+        waxCrack.classList.add('hidden');
+
+        setTimeout(() => {
+          waxCrack.classList.remove('hidden');
+          envFlap.style.transform = 'rotateX(18deg)';
+          waxWrap.style.transform = 'scale(1.12) rotate(-6deg)';
+          audioEngine.playWaxBreak();
+        }, 600);
+
+        setTimeout(() => {
+          envFlap.style.transform = 'rotateX(160deg)';
+          waxWrap.style.opacity = '0';
+          waxWrap.style.transform = 'scale(0.88) rotate(12deg)';
+          envPhase.style.opacity = '0';
+          envPhase.style.transform = 'scale(1.04)';
+        }, 1350);
+
+        setTimeout(() => {
+          envPhase.classList.add('hidden');
+          readerPhase.classList.remove('hidden');
+          renderLetterPage(1);
+        }, 2000);
+      }
+
+      /* ================= Discreet Admin Portal (No Password Gate) ================= */
+      const adminDash = document.getElementById('admin-dashboard');
+      const adminSigninBox = document.getElementById('admin-signin-box');
+      const adminTableWrap = document.getElementById('admin-table-wrap');
+      const adminSignoutBtn = document.getElementById('admin-signout-btn');
+      const adminErr = document.getElementById('admin-gate-error');
+      const adminGoogleBtn = document.getElementById('admin-google-btn');
+      const leadsTbody = document.getElementById('admin-leads-tbody');
+      const leadCountEl = document.getElementById('admin-lead-count');
+      const searchInput = document.getElementById('admin-search-input');
+
+      function renderLeadsTable() {
+        const q = searchInput.value.trim().toLowerCase();
+        const rows = !q
+          ? state.leads
+          : state.leads.filter((r) =>
+              r.name.toLowerCase().includes(q) ||
+              r.phone.toLowerCase().includes(q) ||
+              r.birthdate.toLowerCase().includes(q) ||
+              r.createdAtLabel.toLowerCase().includes(q)
+            );
+        leadCountEl.textContent = `${rows.length} مخاطب`;
+        if (rows.length === 0) {
+          leadsTbody.innerHTML = `<tr><td colspan="6" style="padding:40px; text-align:center; color:#94a3b8;">موردی یافت نشد.</td></tr>`;
+          return;
+        }
+        leadsTbody.innerHTML = rows.map((lead, idx) => `
+          <tr>
+            <td class="tabular-nums" style="color:#64748b; font-family:monospace;">${idx + 1}</td>
+            <td style="font-weight:500; color:#f1f5f9;">${escapeHtml(lead.name)}</td>
+            <td dir="ltr" class="tabular-nums" style="text-align:right; font-family:monospace; color:#E5C687;">${escapeHtml(lead.phone)}</td>
+            <td style="color:#cbd5e1;">${escapeHtml(lead.birthdate)}</td>
+            <td class="tabular-nums" style="font-size:12px; color:#94a3b8;">${escapeHtml(lead.createdAtLabel)}</td>
+            <td style="text-align:center;">
+              ${
+                state.confirmDeleteId === lead.id
+                  ? `<button type="button" data-confirm-del="${escapeHtml(lead.id)}" style="background:#be123c; color:#fff; border:none; border-radius:4px; padding:4px 8px; font-size:11px; cursor:pointer;">تأیید</button>
+                     <button type="button" data-cancel-del="1" style="background:#334155; color:#e2e8f0; border:none; border-radius:4px; padding:4px 8px; font-size:11px; cursor:pointer; margin-right:4px;">لغو</button>`
+                  : `<button type="button" data-ask-del="${escapeHtml(lead.id)}" style="background:transparent; border:none; color:#94a3b8; cursor:pointer; font-size:13px;">🗑</button>`
+              }
+            </td>
+          </tr>`).join('');
+      }
+
+      leadsTbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.askDel) { state.confirmDeleteId = btn.dataset.askDel; renderLeadsTable(); }
+        else if (btn.dataset.cancelDel) { state.confirmDeleteId = null; renderLeadsTable(); }
+        else if (btn.dataset.confirmDel) {
+          await deleteDoc(doc(db, 'leads', btn.dataset.confirmDel)).catch(() => {});
+          state.confirmDeleteId = null;
+        }
+      });
+
+      searchInput.addEventListener('input', renderLeadsTable);
+
+      function subscribeAdminLeads() {
+        if (state.unsubLeads) state.unsubLeads();
+        const q = query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(250));
+        state.unsubLeads = onSnapshot(q, (snap) => {
+          state.leads = snap.docs.map((d) => {
+            const data = d.data();
+            let label = 'در حال ثبت...';
+            if (data.createdAt instanceof Timestamp) {
+              label = new Intl.DateTimeFormat('fa-IR', {
+                year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+              }).format(data.createdAt.toDate());
+            }
+            return {
+              id: d.id,
+              name: String(data.name || '—'),
+              phone: String(data.phone || '—'),
+              birthdate: String(data.birthdate || '—'),
+              createdAtLabel: label,
+            };
+          });
+          renderLeadsTable();
+        }, () => {
+          leadsTbody.innerHTML = `<tr><td colspan="6" style="padding:36px; text-align:center; color:#fda4af;">این حساب گوگل مجوز مدیر ندارد.</td></tr>`;
+        });
+      }
+
+      function syncDashboardAuthView(user) {
+        if (user && user.email === ADMIN_EMAIL) {
+          adminSigninBox.classList.add('hidden');
+          adminTableWrap.classList.remove('hidden');
+          adminSignoutBtn.classList.remove('hidden');
+          subscribeAdminLeads();
+        } else {
+          adminSigninBox.classList.remove('hidden');
+          adminTableWrap.classList.add('hidden');
+          adminSignoutBtn.classList.add('hidden');
+        }
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (!adminDash.classList.contains('hidden')) {
+          syncDashboardAuthView(user);
+        }
+      });
+
+      roseAdminBtn.addEventListener('click', () => {
+        adminErr.classList.add('hidden');
+        adminDash.classList.remove('hidden');
+        syncDashboardAuthView(auth.currentUser);
+      });
+
+      document.getElementById('admin-dash-close').addEventListener('click', () => adminDash.classList.add('hidden'));
+      adminSignoutBtn.addEventListener('click', async () => {
+        if (state.unsubLeads) { state.unsubLeads(); state.unsubLeads = null; }
+        adminDash.classList.add('hidden');
+        await signOut(auth).catch(() => {});
+      });
+
+      adminGoogleBtn.addEventListener('click', async () => {
+        adminErr.classList.add('hidden');
+        try {
+          const res = await signInWithPopup(auth, googleProvider);
+          if (res.user.email !== ADMIN_EMAIL) {
+            adminErr.textContent = 'این حساب گوگل مجوز دسترسی ندارد.';
+            adminErr.classList.remove('hidden');
+            await signOut(auth).catch(() => {});
+            return;
+          }
+          syncDashboardAuthView(res.user);
+        } catch (_) {
+          adminErr.textContent = 'ورود انجام نشد؛ مطمئن شوید دامنه سایت در Firebase Authorized Domains ثبت شده است.';
+          adminErr.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('admin-export-csv').addEventListener('click', () => {
+        const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const rows = [
+          ['Full Name', 'Phone Number', 'Birthdate / Special Date', 'Submission Date & Time'].map(esc).join(','),
+          ...state.leads.map((r) => [r.name, r.phone, r.birthdate, r.createdAtLabel].map(esc).join(',')),
+        ];
+        const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rose-knight-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      /* ================= Boot ================= */
+      preloadAllImages();
+      void postWebhook({ action: 'visit', sessionId: state.sessionId });
+      goToScene(1);
+    </script>
+  </body>
+</html>
