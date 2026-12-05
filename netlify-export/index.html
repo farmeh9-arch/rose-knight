@@ -1702,20 +1702,14 @@
               err.classList.remove('hidden');
               return;
             }
-            state.phone = norm;
-            state.submitting = true;
-            const btn = document.getElementById('btn-phone-submit');
-            btn.disabled = true;
-            btn.textContent = 'در حال مهر و موم نامه...';
-            await saveLeadData({
-              sessionId: state.sessionId,
-              name: state.name,
-              birthdate: state.birthdate,
-              phone: norm,
-            });
-            state.submitting = false;
-            goToScene(7);
-          });
+        state.phone = norm;
+        const btn = document.getElementById('btn-phone-submit');
+        btn.disabled = true;
+        btn.textContent = 'در حال مهر و موم نامه...';
+
+        setTimeout(() => {
+          goToScene(7);
+        }, 500);
         } else if (sc === 7) {
           storyPanelEl.innerHTML = `${corners}
             <div style="text-align:right;">
