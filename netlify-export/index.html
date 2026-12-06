@@ -913,9 +913,7 @@
           </div>
         </div>
       </div>
-    </main>
-
-    <script type="module">
+    </main>    <script type="module">
       /* ================= Configuration ================= */
       const LEADS_STORAGE_KEY = 'rk_leads_v1';
       const ADMIN_EMAIL = 'farmeh9@gmail.com';
@@ -1740,8 +1738,7 @@
           });
         }
       }
-
-      /* ================= Audio Controls & Top Tooltip ================= */
+            /* ================= Audio Controls & Top Tooltip ================= */
       const audioPromptBtn = document.getElementById('audio-prompt-btn');
       const audioToggleBtn = document.getElementById('audio-toggle-btn');
       const iconVolOn = document.getElementById('icon-volume-on');
@@ -2317,6 +2314,61 @@
           });
       }
 
+      function decodeFirestoreRestValue(val) {
+        if (!val || typeof val !== 'object') return undefined;
+        if ('stringValue' in val) return String(val.stringValue ?? '');
+        if ('booleanValue' in val) return Boolean(val.booleanValue);
+        if ('timestampValue' in val && typeof val.timestampValue === 'string') {
+          const parsed = Date.parse(val.timestampValue);
+          return Number.isFinite(parsed) ? parsed : Date.now();
+        }
+        if ('integerValue' in val) return Number(val.integerValue);
+        if ('doubleValue' in val) return Number(val.doubleValue);
+        return undefined;
+      }
+
+      async function queryCollectionViaRest(collectionId, orderField, idToken) {
+        const url = `https://firestore.googleapis.com/v1/${FIRESTORE_DOC_ROOT}:runQuery?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({
+            structuredQuery: {
+              from: [{ collectionId }],
+              orderBy: [{ field: { fieldPath: orderField }, direction: 'DESCENDING' }],
+              limit: 500,
+            },
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return [];
+        const out = [];
+        for (const row of rows) {
+          if (!row.document?.name) continue;
+          const id = row.document.name.split('/').pop() || '';
+          const data = {};
+          const fields = row.document.fields || {};
+          for (const [k, v] of Object.entries(fields)) {
+            data[k] = decodeFirestoreRestValue(v);
+          }
+          out.push({ id, data });
+        }
+        return out;
+      }
+
+      async function deleteDocViaRest(collectionId, docId, idToken) {
+        const url = `https://firestore.googleapis.com/v1/${FIRESTORE_DOC_ROOT}/${collectionId}/${encodeURIComponent(docId)}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+        const res = await fetch(url, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
+      }
+
       async function refreshMergedLeads() {
         await initFirebaseSdk();
         const localRows = loadStoredLeads();
@@ -2326,30 +2378,39 @@
 
         if (cloudNoticeEl) cloudNoticeEl.classList.add('hidden');
 
-        if (firestoreDb && fsMod && cloudUser) {
-          const { collection, query, orderBy, limit, getDocs, getDocsFromServer } = fsMod;
-          const readLive = async (q) => {
-            try {
-              return await getDocsFromServer(q);
-            } catch (_) {
-              return await getDocs(q);
+        if (cloudUser) {
+          let idToken = '';
+          try {
+            idToken = await cloudUser.getIdToken();
+          } catch (_) {
+            idToken = '';
+          }
+
+          const readLiveCollection = async (col, orderField) => {
+            if (idToken) {
+              try {
+                return await queryCollectionViaRest(col, orderField, idToken);
+              } catch (_) {
+                // Fall back to Firestore SDK live server read
+              }
             }
+            if (!firestoreDb || !fsMod) throw new Error('Firestore SDK unavailable');
+            const { collection, query, orderBy, limit, getDocsFromServer } = fsMod;
+            const snap = await getDocsFromServer(
+              query(collection(firestoreDb, col), orderBy(orderField, 'desc'), limit(500)),
+            );
+            return snap.docs.map((d) => ({ id: d.id, data: d.data() }));
           };
+
           const [stepsRes, leadsRes, compRes] = await Promise.allSettled([
-            readLive(query(collection(firestoreDb, 'lead_steps'), orderBy('createdAt', 'desc'), limit(500))),
-            readLive(query(collection(firestoreDb, 'leads'), orderBy('createdAt', 'desc'), limit(500))),
-            readLive(query(collection(firestoreDb, 'completions'), orderBy('completedAt', 'desc'), limit(500))),
+            readLiveCollection('lead_steps', 'createdAt'),
+            readLiveCollection('leads', 'createdAt'),
+            readLiveCollection('completions', 'completedAt'),
           ]);
 
-          if (stepsRes.status === 'fulfilled') {
-            cloudSteps = stepsRes.value.docs.map((d) => ({ id: d.id, data: d.data() }));
-          }
-          if (leadsRes.status === 'fulfilled') {
-            cloudLeads = leadsRes.value.docs.map((d) => ({ id: d.id, data: d.data() }));
-          }
-          if (compRes.status === 'fulfilled') {
-            cloudCompletions = compRes.value.docs.map((d) => ({ id: d.id, data: d.data() }));
-          }
+          if (stepsRes.status === 'fulfilled') cloudSteps = stepsRes.value;
+          if (leadsRes.status === 'fulfilled') cloudLeads = leadsRes.value;
+          if (compRes.status === 'fulfilled') cloudCompletions = compRes.value;
           if (stepsRes.status === 'rejected' && leadsRes.status === 'rejected' && compRes.status === 'rejected') {
             if (cloudNoticeEl) {
               cloudNoticeEl.textContent = cloudUser.email !== ADMIN_EMAIL
@@ -2410,17 +2471,28 @@
           const nextLocal = loadStoredLeads().filter((item) => item.id !== delId && (item.sessionId || item.id) !== delId);
           persistStoredLeads(nextLocal);
 
-          if (firestoreDb && fsMod && cloudUser && targetLead && targetLead.firestoreDocIds) {
-            const { doc, deleteDoc } = fsMod;
+          if (cloudUser && targetLead && targetLead.firestoreDocIds) {
+            const idToken = await cloudUser.getIdToken().catch(() => '');
+            const deleteRemote = async (col, docId) => {
+              if (idToken) {
+                try {
+                  await deleteDocViaRest(col, docId, idToken);
+                  return;
+                } catch (_) {}
+              }
+              if (firestoreDb && fsMod) {
+                await fsMod.deleteDoc(fsMod.doc(firestoreDb, col, docId)).catch(() => {});
+              }
+            };
             const ops = [];
             for (const sid of targetLead.firestoreDocIds.stepIds) {
-              ops.push(deleteDoc(doc(firestoreDb, 'lead_steps', sid)).catch(() => {}));
+              ops.push(deleteRemote('lead_steps', sid));
             }
             for (const lid of targetLead.firestoreDocIds.leadIds) {
-              ops.push(deleteDoc(doc(firestoreDb, 'leads', lid)).catch(() => {}));
+              ops.push(deleteRemote('leads', lid));
             }
             for (const cid of targetLead.firestoreDocIds.completionIds) {
-              ops.push(deleteDoc(doc(firestoreDb, 'completions', cid)).catch(() => {}));
+              ops.push(deleteRemote('completions', cid));
             }
             await Promise.allSettled(ops);
           }
