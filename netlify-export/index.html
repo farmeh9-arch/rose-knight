@@ -863,9 +863,9 @@
       <div id="admin-modal" class="admin-modal-overlay hidden" role="dialog" aria-modal="true">
         <div style="position:relative; width:100%; max-width:20rem; border-radius:16px; border:1px solid rgba(197,160,89,0.24); background:rgba(11,7,8,0.96); padding:24px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.85);">
           <button id="admin-modal-close" type="button" aria-label="بستن" style="position:absolute; top:12px; left:12px; width:36px; height:36px; border:none; border-radius:8px; background:transparent; color:rgba(245,230,211,0.55); cursor:pointer;">✕</button>
-          <p id="admin-modal-title" class="font-body" style="margin:14px 0 14px; font-size:13px; color:#F5E6D3;">تعیین رمز عبور پنل مدیر</p>
+          <p id="admin-modal-title" class="font-body" style="margin:14px 0 14px; font-size:13px; color:#F5E6D3;">رمز ورود پنل مدیر</p>
           <form id="admin-passcode-form" style="display:flex; gap:8px; align-items:stretch;">
-            <input id="admin-passcode-input" type="password" inputMode="text" dir="ltr" placeholder="••••" style="min-height:44px; flex:1; border-radius:10px; border:1px solid rgba(197,160,89,0.3); background:#070506; padding:8px 12px; text-align:center; font-family:monospace; font-size:16px; letter-spacing:0.25em; color:#F5E6D3; outline:none;" />
+            <input id="admin-passcode-input" type="password" inputMode="text" autocomplete="current-password" dir="ltr" placeholder="••••" style="min-height:44px; flex:1; border-radius:10px; border:1px solid rgba(197,160,89,0.3); background:#070506; padding:8px 12px; text-align:center; font-family:monospace; font-size:15px; letter-spacing:0.12em; color:#F5E6D3; outline:none;" />
             <button type="submit" style="min-height:44px; min-width:46px; border-radius:10px; border:1px solid rgba(197,160,89,0.35); background:#F5E6D3; color:#2A080D; font-weight:700; cursor:pointer;">←</button>
           </form>
           <p id="admin-gate-error" class="error-msg hidden"></p>
@@ -881,7 +881,6 @@
             <span id="admin-lead-count" class="font-body tabular-nums" style="font-size:12px; color:#94a3b8;">۰ مخاطب</span>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a href="https://docs.google.com/spreadsheets/d/1tUKbuwf_7kmYorSG4QbJUC1tU7Ed_OenKRfs0nJH3Q8/edit" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; min-height:40px; border-radius:8px; border:1px solid rgba(197,160,89,0.45); background:rgba(197,160,89,0.14); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; font-weight:600; color:#F5E6D3; text-decoration:none;">مشاهده همه در Google Sheet</a>
             <button id="admin-dash-close" type="button" style="min-height:40px; border-radius:8px; border:1px solid #334155; background:rgba(30,41,59,0.7); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#e2e8f0; cursor:pointer;">بستن</button>
           </div>
         </header>
@@ -902,6 +901,7 @@
                       <th>نام و نام خانوادگی</th>
                       <th>شماره تماس</th>
                       <th>تاریخ تولد / روز ویژه</th>
+                      <th>مرحله</th>
                       <th>تاریخ و زمان ثبت</th>
                       <th style="text-align:center;">عملیات</th>
                     </tr>
@@ -916,30 +916,8 @@
     </main>
 
     <script type="module">
-      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-      import {
-        doc,
-        getFirestore,
-        serverTimestamp,
-        setDoc,
-      } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-
       /* ================= Configuration ================= */
-      const WEBHOOK_URL =
-        'https://script.google.com/macros/s/AKfycbzJBhstJvl8VdpWlIYttUDaJBbEmo20CYDU4xk1_NY_YrojqKFhsIE33opdiJRXcp7VGA/exec';
-
-      const firebaseConfig = {
-        projectId: 'gen-lang-client-0418201710',
-        appId: '1:954989353831:web:5d266647e4670b54a96dc2',
-        apiKey: 'AIzaSyCzZjoIuSebyNjQOJNKYxZsZjm4o_ynb9o',
-        authDomain: 'gen-lang-client-0418201710.firebaseapp.com',
-        storageBucket: 'gen-lang-client-0418201710.firebasestorage.app',
-        messagingSenderId: '954989353831',
-      };
-      const FIRESTORE_DB_ID = 'ai-studio-theroseknight-8a965e0a-d839-4b3a-9e47-c82d487c1a55';
-
-      const fbApp = initializeApp(firebaseConfig);
-      const db = getFirestore(fbApp, FIRESTORE_DB_ID);
+      const LEADS_STORAGE_KEY = 'rk_leads_v1';
 
       const VOICEOVER_URLS = {
         1: './assets/1R.m4a',
@@ -1445,56 +1423,73 @@
       }
       requestAnimationFrame(animateLoop);
 
-      /* ================= Backend & Firestore Tracking ================= */
-      async function postWebhook(body, maxWaitMs = 1400) {
+      /* ================= Instant Persistent Local Lead Store ================= */
+      function formatFaDateTime(ms) {
+        return new Intl.DateTimeFormat('fa-IR', {
+          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+        }).format(new Date(Number.isFinite(ms) ? ms : Date.now()));
+      }
+
+      function computeStageLabel(row) {
+        if (row.completed) return 'تکمیل نامه';
+        if (row.phone && row.phone.length >= 8) return 'ثبت کامل';
+        if (row.birthdate && row.birthdate.length >= 2) return 'تا تاریخ تولد';
+        return 'فقط نام';
+      }
+
+      function loadStoredLeads() {
         try {
-          const p = fetch(WEBHOOK_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(body),
-            keepalive: true,
-          });
-          await Promise.race([p, new Promise((r) => setTimeout(r, maxWaitMs))]);
+          const raw = localStorage.getItem(LEADS_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map((row) => ({
+            ...row,
+            createdAtLabel: row.createdAtLabel || formatFaDateTime(row.updatedAtMs || row.createdAtMs),
+            stageLabel: computeStageLabel(row),
+          }));
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function persistStoredLeads(leads) {
+        try {
+          localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(leads));
         } catch (_) {}
       }
 
-      async function saveLeadData(payload) {
-        const leadId = sanitizeDocId(`${payload.sessionId}_${Date.now()}`);
-        const docData = {
-          name: payload.name.slice(0, 80),
-          birthdate: payload.birthdate.slice(0, 80),
-          phone: payload.phone.replace(/[^0-9+]/g, '').slice(0, 24),
-          sessionId: sanitizeDocId(payload.sessionId).slice(0, 80),
-          createdAt: serverTimestamp(),
-        };
-        state.leads.unshift({
-          id: leadId,
-          name: docData.name,
-          phone: docData.phone,
-          birthdate: docData.birthdate,
-          createdAtLabel: new Intl.DateTimeFormat('fa-IR', {
-            year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-          }).format(new Date()),
-        });
-        await Promise.all([
-          setDoc(doc(db, 'leads', leadId), docData).catch(() => {}),
-          postWebhook({ action: 'register', ...payload, submittedAt: new Date().toISOString() }, 1400),
-          new Promise((r) => setTimeout(r, 480)),
-        ]);
-      }
+      state.leads = loadStoredLeads();
 
-      async function trackCompletion() {
-        const cid = sanitizeDocId(`${state.sessionId}_${Date.now()}`);
-        const docData = {
-          sessionId: sanitizeDocId(state.sessionId).slice(0, 80),
-          completedAt: serverTimestamp(),
+      function saveLeadStep(payload) {
+        const sid = sanitizeDocId(payload.sessionId || state.sessionId);
+        const now = Date.now();
+        const leads = loadStoredLeads();
+        const idx = leads.findIndex((item) => item.id === sid);
+        const existing = idx >= 0 ? leads[idx] : null;
+
+        const cleanName = payload.name ? sanitizeField(payload.name, 80) : '';
+        const cleanBirth = payload.birthdate ? sanitizeField(payload.birthdate, 80) : '';
+        const cleanPhone = payload.phone ? sanitizeField(payload.phone.replace(/[^\d+]/g, ''), 24) : '';
+        const completed = payload.completed === true || existing?.completed === true;
+
+        const record = {
+          id: sid,
+          name: cleanName || existing?.name || '—',
+          birthdate: cleanBirth || existing?.birthdate || '',
+          phone: cleanPhone.length >= 8 ? cleanPhone : (existing?.phone || ''),
+          completed,
+          createdAtMs: existing?.createdAtMs || now,
+          updatedAtMs: now,
+          createdAtLabel: formatFaDateTime(now),
         };
-        if (state.name.trim()) docData.name = state.name.trim().slice(0, 80);
-        await Promise.all([
-          setDoc(doc(db, 'completions', cid), docData).catch(() => {}),
-          postWebhook({ action: 'complete', sessionId: state.sessionId, name: state.name.trim() }),
-        ]);
+        record.stageLabel = computeStageLabel(record);
+
+        if (idx >= 0) leads.splice(idx, 1);
+        leads.unshift(record);
+        const trimmed = leads.slice(0, 2000);
+        state.leads = trimmed;
+        persistStoredLeads(trimmed);
       }
 
       /* ================= Audio Controls & Top Tooltip ================= */
@@ -1639,6 +1634,7 @@
               return;
             }
             state.name = val;
+            saveLeadStep({ sessionId: state.sessionId, name: val });
             goToScene(3);
           });
         } else if (sc === 3) {
@@ -1671,6 +1667,7 @@
               return;
             }
             state.birthdate = val;
+            saveLeadStep({ sessionId: state.sessionId, name: state.name, birthdate: val });
             goToScene(5);
           });
         } else if (sc === 5) {
@@ -1692,7 +1689,7 @@
                 <button id="btn-phone-submit" type="submit" class="royal-pulse-btn">ثبت و ادامه</button>
               </div>
             </form>`;
-          document.getElementById('form-phone').addEventListener('submit', async (e) => {
+          document.getElementById('form-phone').addEventListener('submit', (e) => {
             e.preventDefault();
             if (state.submitting) return;
             const norm = sanitizeField(normalizeDigits(document.getElementById('inp-phone').value).replace(/[^\d+]/g, ''), 24);
@@ -1703,17 +1700,12 @@
               return;
             }
             state.phone = norm;
-            state.submitting = true;
-            const btn = document.getElementById('btn-phone-submit');
-            btn.disabled = true;
-            btn.textContent = 'در حال مهر و موم نامه...';
-            await saveLeadData({
+            saveLeadStep({
               sessionId: state.sessionId,
               name: state.name,
               birthdate: state.birthdate,
               phone: norm,
             });
-            state.submitting = false;
             goToScene(7);
           });
         } else if (sc === 7) {
@@ -1734,6 +1726,7 @@
               <button id="btn-restart-all" type="button" class="royal-pulse-btn">بازخوانی نامه از اول</button>
             </div>`;
           document.getElementById('btn-restart-all').addEventListener('click', () => {
+            state.sessionId = createSessionId();
             state.name = '';
             state.birthdate = '';
             state.phone = '';
@@ -1875,7 +1868,13 @@
 
         if (p === 3 && !state.completedSent) {
           state.completedSent = true;
-          void trackCompletion();
+          saveLeadStep({
+            sessionId: state.sessionId,
+            name: state.name,
+            birthdate: state.birthdate,
+            phone: state.phone,
+            completed: true,
+          });
         }
       }
 
@@ -1922,7 +1921,9 @@
       const leadsTbody = document.getElementById('admin-leads-tbody');
       const leadCountEl = document.getElementById('admin-lead-count');
       const searchInput = document.getElementById('admin-search-input');
-      let claimedPassHash = null;
+      const MASTER_HASH = '588aced661e2fa11fbdae7556d29588e46eac582d0c6d22b44e283aa1a089118';
+      let failedPassAttempts = 0;
+      let passLockUntil = 0;
 
       async function sha256Hex(text) {
         const data = new TextEncoder().encode(text);
@@ -1930,27 +1931,39 @@
         return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
       }
 
+      function timingSafeEqualHex(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) {
+          diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        }
+        return diff === 0;
+      }
+
       function renderLeadsTable() {
+        state.leads = loadStoredLeads();
         const q = searchInput.value.trim().toLowerCase();
         const rows = !q
           ? state.leads
           : state.leads.filter((r) =>
-              r.name.toLowerCase().includes(q) ||
-              r.phone.toLowerCase().includes(q) ||
-              r.birthdate.toLowerCase().includes(q) ||
-              r.createdAtLabel.toLowerCase().includes(q)
+              (r.name || '').toLowerCase().includes(q) ||
+              (r.phone || '').toLowerCase().includes(q) ||
+              (r.birthdate || '').toLowerCase().includes(q) ||
+              (r.stageLabel || '').toLowerCase().includes(q) ||
+              (r.createdAtLabel || '').toLowerCase().includes(q)
             );
         leadCountEl.textContent = `${rows.length} مخاطب`;
         if (rows.length === 0) {
-          leadsTbody.innerHTML = `<tr><td colspan="6" style="padding:40px; text-align:center; color:#94a3b8;">هنوز مخاطبی در این نشست ثبت نشده است — سوابق کامل در دکمه Google Sheet بالای صفحه قابل مشاهده است.</td></tr>`;
+          leadsTbody.innerHTML = `<tr><td colspan="7" style="padding:40px; text-align:center; color:#94a3b8;">هنوز هیچ مخاطبی ثبت نشده است.</td></tr>`;
           return;
         }
         leadsTbody.innerHTML = rows.map((lead, idx) => `
           <tr>
             <td class="tabular-nums" style="color:#64748b; font-family:monospace;">${idx + 1}</td>
-            <td style="font-weight:500; color:#f1f5f9;">${escapeHtml(lead.name)}</td>
-            <td dir="ltr" class="tabular-nums" style="text-align:right; font-family:monospace; color:#E5C687;">${escapeHtml(lead.phone)}</td>
-            <td style="color:#cbd5e1;">${escapeHtml(lead.birthdate)}</td>
+            <td style="font-weight:500; color:#f1f5f9;">${escapeHtml(lead.name || '—')}</td>
+            <td dir="ltr" class="tabular-nums" style="text-align:right; font-family:monospace; color:#E5C687;">${escapeHtml(lead.phone || '—')}</td>
+            <td style="color:#cbd5e1;">${escapeHtml(lead.birthdate || '—')}</td>
+            <td style="font-size:12px; color:#94a3b8;">${escapeHtml(lead.stageLabel || 'فقط نام')}</td>
             <td class="tabular-nums" style="font-size:12px; color:#94a3b8;">${escapeHtml(lead.createdAtLabel)}</td>
             <td style="text-align:center;">
               ${
@@ -1969,7 +1982,9 @@
         if (btn.dataset.askDel) { state.confirmDeleteId = btn.dataset.askDel; renderLeadsTable(); }
         else if (btn.dataset.cancelDel) { state.confirmDeleteId = null; renderLeadsTable(); }
         else if (btn.dataset.confirmDel) {
-          state.leads = state.leads.filter((item) => item.id !== btn.dataset.confirmDel);
+          const nextLeads = loadStoredLeads().filter((item) => item.id !== btn.dataset.confirmDel);
+          persistStoredLeads(nextLeads);
+          state.leads = nextLeads;
           state.confirmDeleteId = null;
           renderLeadsTable();
         }
@@ -1980,7 +1995,7 @@
       roseAdminBtn.addEventListener('click', () => {
         adminErr.classList.add('hidden');
         adminPassInput.value = '';
-        adminModalTitle.textContent = claimedPassHash ? 'رمز ورود پنل مدیر' : 'تعیین رمز عبور پنل مدیر';
+        adminModalTitle.textContent = 'رمز ورود پنل مدیر';
         adminModal.classList.remove('hidden');
         adminPassInput.focus();
       });
@@ -1991,20 +2006,37 @@
       adminPassForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         adminErr.classList.add('hidden');
-        const val = normalizeDigits(adminPassInput.value).trim();
-        if (val.length < 4) {
-          adminErr.textContent = 'رمز عبور باید حداقل ۴ کاراکتر باشد.';
+
+        if (Date.now() < passLockUntil) {
+          const secs = Math.ceil((passLockUntil - Date.now()) / 1000);
+          adminErr.textContent = `تعداد تلاش‌های ناموفق زیاد بود؛ لطفاً ${secs} ثانیه صبر کنید.`;
           adminErr.classList.remove('hidden');
           return;
         }
-        const digest = await sha256Hex(val);
-    const MASTER_HASH = '588aced661e2fa11fbdae7556d29588e46eac582d0c6d22b44e283aa1a089118';
-    if (digest !== MASTER_HASH) {
-      adminErr.textContent = 'رمز عبور نادرست است.';
-      adminErr.classList.remove('hidden');
-      return;
-    }
 
+        const val = normalizeDigits(adminPassInput.value).trim();
+        if (!val) {
+          adminErr.textContent = 'لطفاً رمز عبور را وارد کنید.';
+          adminErr.classList.remove('hidden');
+          return;
+        }
+
+        const digest = await sha256Hex(val);
+        if (!timingSafeEqualHex(digest, MASTER_HASH)) {
+          failedPassAttempts += 1;
+          if (failedPassAttempts >= 5) {
+            passLockUntil = Date.now() + 60_000;
+            failedPassAttempts = 0;
+            adminErr.textContent = 'تعداد تلاش‌های ناموفق زیاد بود؛ ۱ دقیقه صبر کنید.';
+          } else {
+            adminErr.textContent = 'رمز عبور نادرست است.';
+          }
+          adminErr.classList.remove('hidden');
+          return;
+        }
+
+        failedPassAttempts = 0;
+        passLockUntil = 0;
         adminPassInput.value = '';
         adminModal.classList.add('hidden');
         adminDash.classList.remove('hidden');
@@ -2014,8 +2046,8 @@
       document.getElementById('admin-export-csv').addEventListener('click', () => {
         const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
         const rows = [
-          ['Full Name', 'Phone Number', 'Birthdate / Special Date', 'Submission Date & Time'].map(esc).join(','),
-          ...state.leads.map((r) => [r.name, r.phone, r.birthdate, r.createdAtLabel].map(esc).join(',')),
+          ['Full Name', 'Phone Number', 'Birthdate / Special Date', 'Stage', 'Submission Date & Time'].map(esc).join(','),
+          ...state.leads.map((r) => [r.name || '', r.phone || '', r.birthdate || '', r.stageLabel || '', r.createdAtLabel].map(esc).join(',')),
         ];
         const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -2030,7 +2062,6 @@
 
       /* ================= Boot ================= */
       preloadAllImages();
-      void postWebhook({ action: 'visit', sessionId: state.sessionId });
       goToScene(1);
     </script>
   </body>
