@@ -11,10 +11,6 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preload" as="image" type="image/webp" href="./assets/scene-1-gates.webp" fetchpriority="high" />
-    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-2-library.webp" />
-    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-3-knight.webp" />
-    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-5-healing.webp" />
-    <link rel="prefetch" as="image" type="image/webp" href="./assets/scene-7-letter.webp" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -708,11 +704,11 @@
         <div class="backdrop-ambient" aria-hidden="true"></div>
         <div class="frame-outer">
           <div id="painting-frame" class="painting-frame">
-            <img class="painting-img is-active" data-src="./assets/scene-1-gates.webp" src="./assets/scene-1-gates.webp" alt="دروازه‌های گشوده قلعه در شب مهتابی" draggable="false" />
-            <img class="painting-img" data-src="./assets/scene-2-library.webp" src="./assets/scene-2-library.webp" alt="کتابخانه باشکوه باروک با شومینه فروزان" draggable="false" />
-            <img class="painting-img" data-src="./assets/scene-3-knight.webp" src="./assets/scene-3-knight.webp" alt="پرتره شوالیه رز با زره زرین و شنل مخمل سرخ" draggable="false" />
-            <img class="painting-img" data-src="./assets/scene-5-healing.webp" src="./assets/scene-5-healing.webp" alt="شوالیه رز در حال بستن پارچه سفید بر زخم دست" draggable="false" />
-            <img class="painting-img" data-src="./assets/scene-7-letter.webp" src="./assets/scene-7-letter.webp" alt="شوالیه رز با پاکت کاغذ کاهی مهر و موم شده" draggable="false" />
+            <img id="img-scene-1" class="painting-img is-active" data-src="./assets/scene-1-gates.webp" src="./assets/scene-1-gates.webp" fetchpriority="high" decoding="sync" alt="دروازه‌های گشوده قلعه در شب مهتابی" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-2-library.webp" decoding="async" alt="کتابخانه باشکوه باروک با شومینه فروزان" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-3-knight.webp" decoding="async" alt="پرتره شوالیه رز با زره زرین و شنل مخمل سرخ" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-5-healing.webp" decoding="async" alt="شوالیه رز در حال بستن پارچه سفید بر زخم دست" draggable="false" />
+            <img class="painting-img" data-src="./assets/scene-7-letter.webp" decoding="async" alt="شوالیه رز با پاکت کاغذ کاهی مهر و موم شده" draggable="false" />
             <div class="canvas-linen-overlay" aria-hidden="true"></div>
             <div class="candle-glow-layer" aria-hidden="true"></div>
             <div class="frame-vignette" aria-hidden="true"></div>
@@ -880,13 +876,17 @@
             <span style="color:#475569;">·</span>
             <span id="admin-lead-count" class="font-body tabular-nums" style="font-size:12px; color:#94a3b8;">۰ مخاطب</span>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <button id="admin-cloud-sync-btn" type="button" style="min-height:40px; border-radius:8px; border:1px solid rgba(16,185,129,0.45); background:rgba(6,78,59,0.45); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; font-weight:600; color:#a7f3d0; cursor:pointer;">همگام‌سازی ابری (همه دستگاه‌ها)</button>
+            <button id="admin-refresh-btn" type="button" style="min-height:40px; border-radius:8px; border:1px solid #334155; background:rgba(30,41,59,0.7); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#e2e8f0; cursor:pointer;">بروزرسانی</button>
             <button id="admin-dash-close" type="button" style="min-height:40px; border-radius:8px; border:1px solid #334155; background:rgba(30,41,59,0.7); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#e2e8f0; cursor:pointer;">بستن</button>
+            <button id="admin-dash-logout" type="button" style="min-height:40px; border-radius:8px; border:1px solid rgba(159,18,57,0.55); background:rgba(76,5,25,0.5); padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; color:#fecdd3; cursor:pointer;">خروج</button>
           </div>
         </header>
 
         <div style="flex:1; overflow-y:auto; padding:24px;">
           <div style="max-width:72rem; margin:0 auto;">
+            <div id="admin-cloud-notice" class="hidden" style="margin-bottom:16px; border-radius:10px; border:1px solid rgba(217,119,6,0.45); background:rgba(69,26,3,0.45); padding:10px 14px; font-family:Vazirmatn,sans-serif; font-size:12px; line-height:1.7; color:#fde68a;"></div>
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px;">
               <input id="admin-search-input" type="search" placeholder="جستجو بر اساس نام، شماره تماس یا تاریخ..." style="min-height:42px; flex:1; min-width:220px; max-width:26rem; border-radius:8px; border:1px solid #1e293b; background:#13161f; padding:8px 14px; font-family:Vazirmatn,sans-serif; font-size:13px; color:#f1f5f9; outline:none;" />
               <button id="admin-export-csv" type="button" style="min-height:42px; border-radius:8px; border:none; background:#F5E6D3; padding:8px 16px; font-family:Vazirmatn,sans-serif; font-size:12px; font-weight:600; color:#2A080D; cursor:pointer;">خروجی CSV (Export)</button>
@@ -916,8 +916,55 @@
     </main>
 
     <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        signOut,
+        onAuthStateChanged,
+      } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+      import {
+        getFirestore,
+        doc,
+        getDocFromServer,
+        setDoc,
+        getDocs,
+        deleteDoc,
+        collection,
+        query,
+        orderBy,
+        limit,
+        serverTimestamp,
+        Timestamp,
+      } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
       /* ================= Configuration ================= */
       const LEADS_STORAGE_KEY = 'rk_leads_v1';
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyCzZjoIuSebyNjQOJNKYxZsZjm4o_ynb9o',
+        authDomain: 'gen-lang-client-0418201710.firebaseapp.com',
+        projectId: 'gen-lang-client-0418201710',
+        storageBucket: 'gen-lang-client-0418201710.firebasestorage.app',
+        messagingSenderId: '954989353831',
+        appId: '1:954989353831:web:5d266647e4670b54a96dc2',
+      };
+      const FIRESTORE_DATABASE_ID = 'ai-studio-theroseknight-8a965e0a-d839-4b3a-9e47-c82d487c1a55';
+
+      let firebaseApp = null;
+      let firebaseAuth = null;
+      let firestoreDb = null;
+      let googleProvider = null;
+      try {
+        firebaseApp = initializeApp(FIREBASE_CONFIG);
+        firebaseAuth = getAuth(firebaseApp);
+        firestoreDb = getFirestore(firebaseApp, FIRESTORE_DATABASE_ID);
+        googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+        getDocFromServer(doc(firestoreDb, 'test', 'connection')).catch(() => {});
+      } catch (_) {
+        // Offline / unsupported environment fallback to localStorage
+      }
 
       const VOICEOVER_URLS = {
         1: './assets/1R.m4a',
@@ -963,8 +1010,8 @@
           .replace(/[٠-٩]/g, (d) => String(ar.indexOf(d)));
       }
 
-      function sanitizeDocId(raw) {
-        const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
+      function sanitizeSessionId(raw) {
+        const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
         return cleaned.length >= 6 ? cleaned : `rk_${Date.now()}`;
       }
 
@@ -982,20 +1029,49 @@
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       }
 
-      /* ================= Aggressive Image Preloader ================= */
-      const decodedImages = new Map();
-      function preloadAllImages() {
-        const urls = [...new Set(Object.values(SCENE_CONFIG).map((c) => c.src))];
-        urls.forEach((src) => {
-          if (decodedImages.has(src)) return;
-          const img = new Image();
-          img.decoding = 'async';
-          img.src = src;
-          if (typeof img.decode === 'function') {
-            img.decode().catch(() => {});
+      /* ================= Sequential Image Preloader ================= */
+      let imagesHydrationStarted = false;
+      function ensureImgHydrated(img) {
+        if (!img) return Promise.resolve();
+        const target = img.getAttribute('data-src');
+        if (!target) return Promise.resolve();
+        if (!img.getAttribute('src')) {
+          img.setAttribute('src', target);
+        }
+        return new Promise((resolve) => {
+          if (img.complete) {
+            if (typeof img.decode === 'function') img.decode().catch(() => {}).finally(resolve);
+            else resolve();
+            return;
           }
-          decodedImages.set(src, img);
+          const done = () => {
+            if (typeof img.decode === 'function') img.decode().catch(() => {}).finally(resolve);
+            else resolve();
+          };
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', resolve, { once: true });
         });
+      }
+
+      async function hydrateRemainingImages() {
+        if (imagesHydrationStarted) return;
+        imagesHydrationStarted = true;
+        const imgs = Array.from(document.querySelectorAll('.painting-img')).slice(1);
+        for (const img of imgs) {
+          await ensureImgHydrated(img);
+        }
+      }
+
+      function preloadAllImages() {
+        const firstImg = document.getElementById('img-scene-1');
+        if (!firstImg || firstImg.complete) {
+          void hydrateRemainingImages();
+          return;
+        }
+        const start = () => void hydrateRemainingImages();
+        firstImg.addEventListener('load', start, { once: true });
+        firstImg.addEventListener('error', start, { once: true });
+        setTimeout(start, 1200);
       }
 
       /* ================= Web Audio Engine (Seamless Loops + 15% Ducking) ================= */
@@ -1300,12 +1376,26 @@
         preloadVoiceovers() {
           if (this.voPreloaded) return;
           this.voPreloaded = true;
-          Object.values(VOICEOVER_URLS).forEach((url) => {
-            const a = new Audio();
-            a.preload = 'auto';
-            a.src = url;
-            a.load();
-          });
+          const urls = [VOICEOVER_URLS[1], VOICEOVER_URLS[2], VOICEOVER_URLS[3]];
+          void (async () => {
+            for (const url of urls) {
+              await new Promise((resolve) => {
+                const a = new Audio();
+                a.preload = 'auto';
+                let settled = false;
+                const finish = () => {
+                  if (settled) return;
+                  settled = true;
+                  resolve();
+                };
+                a.addEventListener('canplaythrough', finish, { once: true });
+                a.addEventListener('error', finish, { once: true });
+                setTimeout(finish, 2500);
+                a.src = url;
+                a.load();
+              });
+            }
+          })();
         },
 
         toggleMute() {
@@ -1423,7 +1513,7 @@
       }
       requestAnimationFrame(animateLoop);
 
-      /* ================= Instant Persistent Local Lead Store ================= */
+      /* ================= Instant Local + Cross-Device Cloud Lead Store ================= */
       function formatFaDateTime(ms) {
         return new Intl.DateTimeFormat('fa-IR', {
           year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
@@ -1431,10 +1521,17 @@
       }
 
       function computeStageLabel(row) {
-        if (row.completed) return 'تکمیل نامه';
+        if (row.completed || row.stage === 'completed') return 'تکمیل نامه';
         if (row.phone && row.phone.length >= 8) return 'ثبت کامل';
         if (row.birthdate && row.birthdate.length >= 2) return 'تا تاریخ تولد';
         return 'فقط نام';
+      }
+
+      function toEpochMs(val) {
+        if (val instanceof Timestamp) return val.toMillis();
+        if (val && typeof val.toMillis === 'function') return val.toMillis();
+        if (typeof val === 'number' && Number.isFinite(val)) return val;
+        return Date.now();
       }
 
       function loadStoredLeads() {
@@ -1445,6 +1542,7 @@
           if (!Array.isArray(parsed)) return [];
           return parsed.map((row) => ({
             ...row,
+            sessionId: row.sessionId || row.id,
             createdAtLabel: row.createdAtLabel || formatFaDateTime(row.updatedAtMs || row.createdAtMs),
             stageLabel: computeStageLabel(row),
           }));
@@ -1461,23 +1559,70 @@
 
       state.leads = loadStoredLeads();
 
+      async function writeFirestoreLeadStep({ sessionId, stage, name, birthdate, phone, completed }) {
+        if (!firestoreDb) return;
+        const stepDocId = `${sessionId}__${stage}`.slice(0, 128);
+        const stepBody = {
+          sessionId,
+          stage,
+          createdAt: serverTimestamp(),
+        };
+        if (name) stepBody.name = name;
+        if (birthdate) stepBody.birthdate = birthdate;
+        if (phone) stepBody.phone = phone;
+        if (completed) stepBody.completed = true;
+
+        try {
+          await setDoc(doc(firestoreDb, 'lead_steps', stepDocId), stepBody);
+        } catch (_) {
+          // Non-blocking fallback to localStorage
+        }
+
+        if (name && birthdate.length >= 2 && phone.length >= 8) {
+          try {
+            await setDoc(doc(firestoreDb, 'leads', sessionId), {
+              name,
+              birthdate,
+              phone,
+              sessionId,
+              createdAt: serverTimestamp(),
+            });
+          } catch (_) {}
+        }
+
+        if (completed) {
+          try {
+            const compBody = { sessionId, completedAt: serverTimestamp() };
+            if (name) compBody.name = name;
+            await setDoc(doc(firestoreDb, 'completions', sessionId), compBody);
+          } catch (_) {}
+        }
+      }
+
       function saveLeadStep(payload) {
-        const sid = sanitizeDocId(payload.sessionId || state.sessionId);
+        const sid = sanitizeSessionId(payload.sessionId || state.sessionId);
         const now = Date.now();
         const leads = loadStoredLeads();
-        const idx = leads.findIndex((item) => item.id === sid);
+        const idx = leads.findIndex((item) => (item.sessionId || item.id) === sid);
         const existing = idx >= 0 ? leads[idx] : null;
 
         const cleanName = payload.name ? sanitizeField(payload.name, 80) : '';
         const cleanBirth = payload.birthdate ? sanitizeField(payload.birthdate, 80) : '';
-        const cleanPhone = payload.phone ? sanitizeField(payload.phone.replace(/[^\d+]/g, ''), 24) : '';
+        const cleanPhone = payload.phone
+          ? sanitizeField(normalizeDigits(payload.phone).replace(/[^\d+]/g, ''), 24)
+          : '';
         const completed = payload.completed === true || existing?.completed === true;
+
+        const effectiveName = cleanName || (existing?.name && existing.name !== '—' ? existing.name : '');
+        const effectiveBirth = cleanBirth || existing?.birthdate || '';
+        const effectivePhone = cleanPhone.length >= 8 ? cleanPhone : (existing?.phone || '');
 
         const record = {
           id: sid,
-          name: cleanName || existing?.name || '—',
-          birthdate: cleanBirth || existing?.birthdate || '',
-          phone: cleanPhone.length >= 8 ? cleanPhone : (existing?.phone || ''),
+          sessionId: sid,
+          name: effectiveName || '—',
+          birthdate: effectiveBirth,
+          phone: effectivePhone,
           completed,
           createdAtMs: existing?.createdAtMs || now,
           updatedAtMs: now,
@@ -1490,6 +1635,25 @@
         const trimmed = leads.slice(0, 2000);
         state.leads = trimmed;
         persistStoredLeads(trimmed);
+
+        const stage = payload.completed === true
+          ? 'completed'
+          : effectivePhone.length >= 8
+            ? 'phone'
+            : effectiveBirth.length >= 2
+              ? 'birthdate'
+              : 'name';
+
+        if (effectiveName || effectiveBirth || effectivePhone || payload.completed === true) {
+          void writeFirestoreLeadStep({
+            sessionId: sid,
+            stage,
+            name: effectiveName,
+            birthdate: effectiveBirth,
+            phone: effectivePhone,
+            completed: payload.completed === true,
+          });
+        }
       }
 
       /* ================= Audio Controls & Top Tooltip ================= */
@@ -1561,7 +1725,11 @@
         if (!isLetter) {
           const targetSrc = SCENE_CONFIG[sc].src;
           document.querySelectorAll('.painting-img').forEach((img) => {
-            img.classList.toggle('is-active', img.getAttribute('data-src') === targetSrc);
+            const isTarget = img.getAttribute('data-src') === targetSrc;
+            if (isTarget && !img.getAttribute('src')) {
+              img.setAttribute('src', targetSrc);
+            }
+            img.classList.toggle('is-active', isTarget);
           });
         }
       }
@@ -1570,7 +1738,7 @@
       function goToScene(sc) {
         state.scene = sc;
         audioEngine.setSceneMix(sc);
-        if (sc >= 6) audioEngine.preloadVoiceovers();
+        if (sc >= 5) audioEngine.preloadVoiceovers();
         if (sc !== 8) {
           stopVoiceover();
           audioEngine.setDucking(false);
@@ -1911,7 +2079,7 @@
         }, 2000);
       }
 
-      /* ================= Discreet Admin Portal (Simple Passcode, No Gmail/Firebase Auth) ================= */
+      /* ================= Discreet Admin Portal (Passcode Gate + Cloud Firestore Sync) ================= */
       const adminModal = document.getElementById('admin-modal');
       const adminModalTitle = document.getElementById('admin-modal-title');
       const adminPassForm = document.getElementById('admin-passcode-form');
@@ -1921,9 +2089,44 @@
       const leadsTbody = document.getElementById('admin-leads-tbody');
       const leadCountEl = document.getElementById('admin-lead-count');
       const searchInput = document.getElementById('admin-search-input');
+      const cloudSyncBtn = document.getElementById('admin-cloud-sync-btn');
+      const refreshBtn = document.getElementById('admin-refresh-btn');
+      const cloudNoticeEl = document.getElementById('admin-cloud-notice');
       const MASTER_HASH = '588aced661e2fa11fbdae7556d29588e46eac582d0c6d22b44e283aa1a089118';
       let failedPassAttempts = 0;
       let passLockUntil = 0;
+      let cloudUser = firebaseAuth ? firebaseAuth.currentUser : null;
+
+      function syncCloudSyncButtonVisibility() {
+        if (!cloudSyncBtn) return;
+        if (!firebaseAuth) {
+          cloudSyncBtn.classList.add('hidden');
+          return;
+        }
+        cloudSyncBtn.classList.remove('hidden');
+        if (cloudUser) {
+          cloudSyncBtn.textContent = 'همگام‌سازی ابری فعال ✓';
+          cloudSyncBtn.disabled = true;
+          cloudSyncBtn.style.cursor = 'default';
+          cloudSyncBtn.style.opacity = '0.85';
+        } else {
+          cloudSyncBtn.textContent = 'همگام‌سازی ابری (همه دستگاه‌ها)';
+          cloudSyncBtn.disabled = false;
+          cloudSyncBtn.style.cursor = 'pointer';
+          cloudSyncBtn.style.opacity = '1';
+        }
+      }
+
+      if (firebaseAuth) {
+        onAuthStateChanged(firebaseAuth, (user) => {
+          cloudUser = user;
+          syncCloudSyncButtonVisibility();
+          if (!adminDash.classList.contains('hidden')) {
+            void refreshMergedLeads();
+          }
+        });
+      }
+      syncCloudSyncButtonVisibility();
 
       async function sha256Hex(text) {
         const data = new TextEncoder().encode(text);
@@ -1940,8 +2143,136 @@
         return diff === 0;
       }
 
+      function mergeLeadsAcrossSources(localRows, cloudSteps, cloudLeads, cloudCompletions) {
+        const bySession = new Map();
+        const ensureEntry = (sid, fallbackId) => {
+          const existing = bySession.get(sid);
+          if (existing) return existing;
+          const created = {
+            id: fallbackId,
+            sessionId: sid,
+            name: '',
+            phone: '',
+            birthdate: '',
+            completed: false,
+            createdAtMs: 0,
+            updatedAtMs: 0,
+            stepIds: new Set(),
+            leadIds: new Set(),
+            completionIds: new Set(),
+          };
+          bySession.set(sid, created);
+          return created;
+        };
+
+        for (const row of localRows) {
+          const sid = row.sessionId || row.id;
+          const target = ensureEntry(sid, row.id);
+          if (row.name && row.name !== '—') target.name = row.name;
+          if (row.birthdate) target.birthdate = row.birthdate;
+          if (row.phone) target.phone = row.phone;
+          if (row.completed || row.stage === 'completed') target.completed = true;
+          const ts = row.updatedAtMs || row.createdAtMs || Date.now();
+          if (!target.createdAtMs || (row.createdAtMs && row.createdAtMs < target.createdAtMs)) {
+            target.createdAtMs = row.createdAtMs || ts;
+          }
+          if (ts > target.updatedAtMs) target.updatedAtMs = ts;
+        }
+
+        for (const item of cloudSteps) {
+          const d = item.data;
+          const sid = typeof d.sessionId === 'string' && d.sessionId ? d.sessionId : item.id;
+          const target = ensureEntry(sid, sid);
+          target.stepIds.add(item.id);
+          if (typeof d.name === 'string' && d.name && d.name !== '—') target.name = d.name;
+          if (typeof d.birthdate === 'string' && d.birthdate) target.birthdate = d.birthdate;
+          if (typeof d.phone === 'string' && d.phone) target.phone = d.phone;
+          if (d.completed === true || d.stage === 'completed') target.completed = true;
+          const ts = toEpochMs(d.createdAt);
+          if (!target.createdAtMs || ts < target.createdAtMs) target.createdAtMs = ts;
+          if (ts > target.updatedAtMs) target.updatedAtMs = ts;
+        }
+
+        for (const item of cloudLeads) {
+          const d = item.data;
+          const sid = typeof d.sessionId === 'string' && d.sessionId ? d.sessionId : item.id;
+          const target = ensureEntry(sid, sid);
+          target.leadIds.add(item.id);
+          if (typeof d.name === 'string' && d.name && !target.name) target.name = d.name;
+          if (typeof d.birthdate === 'string' && d.birthdate && !target.birthdate) target.birthdate = d.birthdate;
+          if (typeof d.phone === 'string' && d.phone && !target.phone) target.phone = d.phone;
+          const ts = toEpochMs(d.createdAt);
+          if (!target.createdAtMs || ts < target.createdAtMs) target.createdAtMs = ts;
+          if (ts > target.updatedAtMs) target.updatedAtMs = ts;
+        }
+
+        for (const item of cloudCompletions) {
+          const d = item.data;
+          const sid = typeof d.sessionId === 'string' && d.sessionId ? d.sessionId : item.id;
+          const target = ensureEntry(sid, sid);
+          target.completionIds.add(item.id);
+          target.completed = true;
+          if (typeof d.name === 'string' && d.name && !target.name) target.name = d.name;
+          const ts = toEpochMs(d.completedAt);
+          if (!target.createdAtMs || ts < target.createdAtMs) target.createdAtMs = ts;
+          if (ts > target.updatedAtMs) target.updatedAtMs = ts;
+        }
+
+        return Array.from(bySession.values())
+          .sort((a, b) => b.updatedAtMs - a.updatedAtMs)
+          .map((entry) => {
+            const displayTime = entry.updatedAtMs || entry.createdAtMs || Date.now();
+            return {
+              id: entry.id,
+              sessionId: entry.sessionId,
+              name: entry.name || '—',
+              phone: entry.phone,
+              birthdate: entry.birthdate,
+              completed: entry.completed,
+              createdAtMs: entry.createdAtMs || displayTime,
+              updatedAtMs: displayTime,
+              createdAtLabel: formatFaDateTime(displayTime),
+              stageLabel: computeStageLabel(entry),
+              firestoreDocIds: {
+                stepIds: Array.from(entry.stepIds),
+                leadIds: Array.from(entry.leadIds),
+                completionIds: Array.from(entry.completionIds),
+              },
+            };
+          });
+      }
+
+      async function refreshMergedLeads() {
+        const localRows = loadStoredLeads();
+        let cloudSteps = [];
+        let cloudLeads = [];
+        let cloudCompletions = [];
+
+        if (cloudNoticeEl) cloudNoticeEl.classList.add('hidden');
+
+        if (firestoreDb && cloudUser) {
+          try {
+            const [stepsSnap, leadsSnap, compSnap] = await Promise.all([
+              getDocs(query(collection(firestoreDb, 'lead_steps'), orderBy('createdAt', 'desc'), limit(500))),
+              getDocs(query(collection(firestoreDb, 'leads'), orderBy('createdAt', 'desc'), limit(500))),
+              getDocs(query(collection(firestoreDb, 'completions'), orderBy('completedAt', 'desc'), limit(500))),
+            ]);
+            cloudSteps = stepsSnap.docs.map((d) => ({ id: d.id, data: d.data() }));
+            cloudLeads = leadsSnap.docs.map((d) => ({ id: d.id, data: d.data() }));
+            cloudCompletions = compSnap.docs.map((d) => ({ id: d.id, data: d.data() }));
+          } catch (_) {
+            if (cloudNoticeEl) {
+              cloudNoticeEl.textContent = 'دسترسی به فهرست ابری فقط برای حساب جیمیل مدیر (farmeh9@gmail.com) مجاز است.';
+              cloudNoticeEl.classList.remove('hidden');
+            }
+          }
+        }
+
+        state.leads = mergeLeadsAcrossSources(localRows, cloudSteps, cloudLeads, cloudCompletions);
+        renderLeadsTable();
+      }
+
       function renderLeadsTable() {
-        state.leads = loadStoredLeads();
         const q = searchInput.value.trim().toLowerCase();
         const rows = !q
           ? state.leads
@@ -1976,21 +2307,62 @@
           </tr>`).join('');
       }
 
-      leadsTbody.addEventListener('click', (e) => {
+      leadsTbody.addEventListener('click', async (e) => {
         const btn = e.target.closest('button');
         if (!btn) return;
         if (btn.dataset.askDel) { state.confirmDeleteId = btn.dataset.askDel; renderLeadsTable(); }
         else if (btn.dataset.cancelDel) { state.confirmDeleteId = null; renderLeadsTable(); }
         else if (btn.dataset.confirmDel) {
-          const nextLeads = loadStoredLeads().filter((item) => item.id !== btn.dataset.confirmDel);
-          persistStoredLeads(nextLeads);
-          state.leads = nextLeads;
+          const delId = btn.dataset.confirmDel;
+          const targetLead = state.leads.find((item) => item.id === delId);
+          const nextLocal = loadStoredLeads().filter((item) => item.id !== delId && (item.sessionId || item.id) !== delId);
+          persistStoredLeads(nextLocal);
+
+          if (firestoreDb && cloudUser && targetLead && targetLead.firestoreDocIds) {
+            const ops = [];
+            for (const sid of targetLead.firestoreDocIds.stepIds) {
+              ops.push(deleteDoc(doc(firestoreDb, 'lead_steps', sid)).catch(() => {}));
+            }
+            for (const lid of targetLead.firestoreDocIds.leadIds) {
+              ops.push(deleteDoc(doc(firestoreDb, 'leads', lid)).catch(() => {}));
+            }
+            for (const cid of targetLead.firestoreDocIds.completionIds) {
+              ops.push(deleteDoc(doc(firestoreDb, 'completions', cid)).catch(() => {}));
+            }
+            await Promise.allSettled(ops);
+          }
+
+          state.leads = state.leads.filter((item) => item.id !== delId);
           state.confirmDeleteId = null;
           renderLeadsTable();
         }
       });
 
       searchInput.addEventListener('input', renderLeadsTable);
+
+      if (cloudSyncBtn) {
+        cloudSyncBtn.addEventListener('click', async () => {
+          if (!firebaseAuth || !googleProvider) return;
+          if (cloudNoticeEl) cloudNoticeEl.classList.add('hidden');
+          cloudSyncBtn.disabled = true;
+          try {
+            await signInWithPopup(firebaseAuth, googleProvider);
+          } catch (_) {
+            if (cloudNoticeEl) {
+              cloudNoticeEl.textContent = 'اگر پنجره گوگل باز نشد، دامنه فعلی سایت را در بخش Authorized Domains پنل Firebase اضافه کرده یا سایت را در تب مستقل باز کنید.';
+              cloudNoticeEl.classList.remove('hidden');
+            }
+          } finally {
+            syncCloudSyncButtonVisibility();
+          }
+        });
+      }
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+          void refreshMergedLeads();
+        });
+      }
 
       roseAdminBtn.addEventListener('click', () => {
         adminErr.classList.add('hidden');
@@ -2002,6 +2374,12 @@
 
       document.getElementById('admin-modal-close').addEventListener('click', () => adminModal.classList.add('hidden'));
       document.getElementById('admin-dash-close').addEventListener('click', () => adminDash.classList.add('hidden'));
+      document.getElementById('admin-dash-logout').addEventListener('click', async () => {
+        adminDash.classList.add('hidden');
+        if (firebaseAuth && firebaseAuth.currentUser) {
+          await signOut(firebaseAuth).catch(() => {});
+        }
+      });
 
       adminPassForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -2040,7 +2418,8 @@
         adminPassInput.value = '';
         adminModal.classList.add('hidden');
         adminDash.classList.remove('hidden');
-        renderLeadsTable();
+        syncCloudSyncButtonVisibility();
+        void refreshMergedLeads();
       });
 
       document.getElementById('admin-export-csv').addEventListener('click', () => {
