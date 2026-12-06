@@ -32,8 +32,12 @@ interface StoredLead {
   phone: string;
   birthdate: string;
   sessionId?: string;
+  stage?: 'name' | 'birthdate' | 'phone' | 'completed';
+  completed?: boolean;
+  telegramNotified?: boolean;
   notes?: string;
   createdAtMs: number;
+  updatedAtMs?: number;
 }
 
 function ensureDataDir(): void {
@@ -82,7 +86,9 @@ function loadStoredLeads(): StoredLead[] {
 
 function saveStoredLeads(leads: StoredLead[]): void {
   ensureDataDir();
-  fs.writeFileSync(LEADS_FILE, JSON.stringify(leads, null, 2), 'utf8');
+  const tmpFile = `${LEADS_FILE}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(leads, null, 2), 'utf8');
+  fs.renameSync(tmpFile, LEADS_FILE);
 }
 
 let claimedAdminHash: ClaimedHash | null = loadClaimedAdminHash();
@@ -212,7 +218,6 @@ async function startServer() {
 
   const verifyAttempts = new Map<string, number[]>();
   const leadRateWindow = new Map<string, number[]>();
-  const recentLeadKeys = new Map<string, number>();
 
   app.get('/api/admin/status', (_req: Request, res: Response) => {
     const hasEnv = getConfiguredEnvPasscode().length > 0;
@@ -295,7 +300,9 @@ async function startServer() {
       return;
     }
 
-    const leads = loadStoredLeads().sort((a, b) => b.createdAtMs - a.createdAtMs);
+    const leads = loadStoredLeads().sort(
+      (a, b) => (b.updatedAtMs ?? b.createdAtMs) - (a.updatedAtMs ?? a.createdAtMs),
+    );
     res.json({ ok: true, leads });
   });
 
@@ -323,15 +330,20 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  app.post('/api/leads', async (req: Request, res: Response) => {
+  app.post('/api/leads', (req: Request, res: Response) => {
     const name = sanitizeLeadText(req.body?.name, 80);
     const birthdate = sanitizeLeadText(req.body?.birthDate ?? req.body?.birthdate, 80);
     const phone = sanitizeLeadText(req.body?.phone, 24).replace(/[^\d+]/g, '');
     const sessionId = sanitizeLeadText(req.body?.sessionId, 80).replace(/[^a-zA-Z0-9_-]/g, '_');
     const notes = sanitizeLeadText(req.body?.notes, 240);
+    const completed = req.body?.completed === true;
 
-    if (!name || birthdate.length < 2 || phone.length < 8) {
+    if (!sessionId && !name && birthdate.length < 2 && phone.length < 8) {
       res.status(400).json({ ok: false, error: 'INVALID_LEAD_PAYLOAD' });
+      return;
+    }
+    if (!name && !birthdate && !phone && !completed) {
+      res.status(400).json({ ok: false, error: 'EMPTY_LEAD_STEP' });
       return;
     }
 
@@ -340,41 +352,73 @@ async function startServer() {
     const recentTimestamps = (leadRateWindow.get(clientIp) || []).filter(
       (ts) => now - ts < 60_000,
     );
-    if (recentTimestamps.length >= 8) {
+    if (recentTimestamps.length >= 30) {
       res.status(429).json({ ok: false, error: 'RATE_LIMITED' });
       return;
     }
     recentTimestamps.push(now);
     leadRateWindow.set(clientIp, recentTimestamps);
 
-    if (sessionId) {
-      const dedupKey = `${sessionId}:${phone}`;
-      const lastSaved = recentLeadKeys.get(dedupKey) || 0;
-      if (now - lastSaved < 60_000) {
-        res.json({ ok: true, deduplicated: true });
-        return;
-      }
-      recentLeadKeys.set(dedupKey, now);
-    }
-
-    const id = `${sessionId || 'rk'}_${now}_${crypto.randomBytes(3).toString('hex')}`.replace(
-      /[^a-zA-Z0-9_-]/g,
-      '_',
-    );
     const leads = loadStoredLeads();
-    leads.unshift({
+    const existingIdx = sessionId
+      ? leads.findIndex((item) => item.sessionId === sessionId || item.id === sessionId)
+      : -1;
+    const existing = existingIdx >= 0 ? leads[existingIdx] : null;
+
+    const mergedName = name || existing?.name || '—';
+    const mergedBirthdate = birthdate || existing?.birthdate || '';
+    const mergedPhone = phone.length >= 8 ? phone : existing?.phone || '';
+    const mergedCompleted = completed || existing?.completed === true;
+    const mergedNotes = notes || existing?.notes;
+
+    const stage: StoredLead['stage'] = mergedCompleted
+      ? 'completed'
+      : mergedPhone.length >= 8
+        ? 'phone'
+        : mergedBirthdate.length >= 2
+          ? 'birthdate'
+          : 'name';
+
+    const shouldNotifyTelegram =
+      mergedPhone.length >= 8 && existing?.telegramNotified !== true;
+
+    const id =
+      existing?.id ||
+      (sessionId || `rk_${now}_${crypto.randomBytes(3).toString('hex')}`).replace(
+        /[^a-zA-Z0-9_-]/g,
+        '_',
+      );
+
+    const updatedRecord: StoredLead = {
       id,
-      name,
-      phone,
-      birthdate,
-      ...(sessionId ? { sessionId } : {}),
-      ...(notes ? { notes } : {}),
-      createdAtMs: now,
-    });
+      name: mergedName,
+      phone: mergedPhone,
+      birthdate: mergedBirthdate,
+      ...(sessionId ? { sessionId } : existing?.sessionId ? { sessionId: existing.sessionId } : {}),
+      stage,
+      ...(mergedCompleted ? { completed: true } : {}),
+      ...(shouldNotifyTelegram || existing?.telegramNotified ? { telegramNotified: true } : {}),
+      ...(mergedNotes ? { notes: mergedNotes } : {}),
+      createdAtMs: existing?.createdAtMs ?? now,
+      updatedAtMs: now,
+    };
+
+    if (existingIdx >= 0) {
+      leads.splice(existingIdx, 1);
+    }
+    leads.unshift(updatedRecord);
     saveStoredLeads(leads.slice(0, 2000));
 
-    const tgResult = await sendTelegramNotification({ name, phone, birthdate });
-    res.json({ ok: true, id, telegramSent: tgResult.ok });
+    // Respond immediately so visitor navigation never waits on external networks
+    res.json({ ok: true, id, stage });
+
+    if (shouldNotifyTelegram) {
+      void sendTelegramNotification({
+        name: mergedName,
+        phone: mergedPhone,
+        birthdate: mergedBirthdate,
+      });
+    }
   });
 
   app.post('/api/leads/telegram', async (req: Request, res: Response) => {

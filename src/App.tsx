@@ -8,7 +8,7 @@ import { SceneBackdrop } from './components/SceneBackdrop';
 import { SceneLetter3D } from './components/SceneLetter3D';
 import { StoryPanel } from './components/StoryPanel';
 import { requestGyroPermissionIfNeeded, useParallax } from './hooks/useParallax';
-import { sanitizeField, submitLeadData, trackLetterCompleted, trackVisitor } from './services/webhook';
+import { sanitizeField, saveLeadStep } from './services/webhook';
 import { PRELOAD_SCENE_URLS, SCENE_VISUALS, SceneId } from './types/story';
 import { preloadAllSceneImages } from './utils/imagePreloader';
 
@@ -29,7 +29,7 @@ function normalizeDigits(raw: string): string {
 
 export default function App() {
   const [scene, setScene] = useState<SceneId>(1);
-  const [sessionId] = useState<string>(() => createSessionId());
+  const [sessionId, setSessionId] = useState<string>(() => createSessionId());
 
   const [name, setName] = useState('');
   const [birthdate, setBirthdate] = useState('');
@@ -43,7 +43,6 @@ export default function App() {
   const [audioPromptDismissed, setAudioPromptDismissed] = useState(false);
 
   const audioTriggeredRef = useRef(false);
-  const visitTrackedRef = useRef(false);
   const parallax = useParallax(true);
 
   const triggerAudioStart = useCallback(async () => {
@@ -53,14 +52,9 @@ export default function App() {
     await audioEngine.unlockAndEnterSanctuary();
   }, []);
 
-  // Preload all scene WebP paintings aggressively on mount, track visit, and unlock audio on first interaction
+  // Preload all scene WebP paintings aggressively on mount and unlock audio on first interaction
   useEffect(() => {
     preloadAllSceneImages(PRELOAD_SCENE_URLS);
-
-    if (!visitTrackedRef.current) {
-      visitTrackedRef.current = true;
-      void trackVisitor(sessionId);
-    }
 
     const handleFirstInteraction = (ev: Event) => {
       if (
@@ -82,7 +76,7 @@ export default function App() {
       window.removeEventListener('keydown', handleFirstInteraction);
       audioEngine.dispose();
     };
-  }, [sessionId, triggerAudioStart]);
+  }, [triggerAudioStart]);
 
   // Adjust audio ambience subtly per scene & preload letter voiceovers before Scene 8
   useEffect(() => {
@@ -150,6 +144,7 @@ export default function App() {
 
   const handleRestartFromBeginning = () => {
     audioEngine.setVoiceoverDucking(false);
+    setSessionId(createSessionId());
     setName('');
     setBirthdate('');
     setPhone('');
@@ -165,6 +160,7 @@ export default function App() {
       return;
     }
     setName(sanitized);
+    void saveLeadStep({ sessionId, name: sanitized });
     goToScene(3);
   };
 
@@ -176,6 +172,11 @@ export default function App() {
       return;
     }
     setBirthdate(sanitized);
+    void saveLeadStep({
+      sessionId,
+      name: sanitizeField(name, 80),
+      birthdate: sanitized,
+    });
     goToScene(5);
   };
 
@@ -198,7 +199,7 @@ export default function App() {
     setBirthdate(sanitizedBirthdate);
     setPhone(normalizedPhone);
 
-    await submitLeadData({
+    await saveLeadStep({
       sessionId,
       name: sanitizedName,
       birthdate: sanitizedBirthdate,
@@ -210,11 +211,14 @@ export default function App() {
   };
 
   const handleCompleteLetter = useCallback(() => {
-    void trackLetterCompleted({
+    void saveLeadStep({
       sessionId,
       name: name.trim(),
+      birthdate: birthdate.trim(),
+      phone: phone.trim(),
+      completed: true,
     });
-  }, [sessionId, name]);
+  }, [sessionId, name, birthdate, phone]);
 
   return (
     <main className="relative min-h-dvh w-full overflow-hidden bg-[#070506] text-[#F5E6D3]">

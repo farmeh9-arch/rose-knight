@@ -20,12 +20,23 @@ interface ServerLeadRow {
   name: string;
   phone: string;
   birthdate: string;
+  stage?: 'name' | 'birthdate' | 'phone' | 'completed';
+  completed?: boolean;
   notes?: string;
   createdAtMs: number;
+  updatedAtMs?: number;
 }
 
 interface LeadRecord extends ServerLeadRow {
   createdAtLabel: string;
+  stageLabel: string;
+}
+
+function getStageLabel(row: ServerLeadRow): string {
+  if (row.completed || row.stage === 'completed') return 'تکمیل نامه';
+  if (row.phone && row.phone.length >= 8) return 'ثبت کامل';
+  if (row.birthdate && row.birthdate.length >= 2) return 'تا تاریخ تولد';
+  return 'فقط نام';
 }
 
 function formatSubmissionDate(ms: number): string {
@@ -97,7 +108,8 @@ export function AdminPortal({ isLandingScene }: AdminPortalProps) {
       setLeads(
         data.leads.map((row) => ({
           ...row,
-          createdAtLabel: formatSubmissionDate(row.createdAtMs),
+          createdAtLabel: formatSubmissionDate(row.updatedAtMs ?? row.createdAtMs),
+          stageLabel: getStageLabel(row),
         })),
       );
     } catch {
@@ -233,11 +245,13 @@ export function AdminPortal({ isLandingScene }: AdminPortalProps) {
   };
 
   const handleExportCsv = () => {
-    const headers = ['Full Name', 'Phone Number', 'Birthdate / Special Date', 'Submission Date & Time'];
+    const headers = ['Full Name', 'Phone Number', 'Birthdate / Special Date', 'Stage', 'Submission Date & Time'];
     const csvRows = [
       headers.map(escapeCsvCell).join(','),
       ...filteredLeads.map((row) =>
-        [row.name, row.phone, row.birthdate, row.createdAtLabel].map(escapeCsvCell).join(','),
+        [row.name, row.phone || '', row.birthdate || '', row.stageLabel, row.createdAtLabel]
+          .map(escapeCsvCell)
+          .join(','),
       ),
     ];
 
@@ -468,8 +482,9 @@ export function AdminPortal({ isLandingScene }: AdminPortalProps) {
                         <th className="px-4 py-3 font-body">نام و نام خانوادگی</th>
                         <th className="px-4 py-3 font-body">شماره تماس</th>
                         <th className="px-4 py-3 font-body">تاریخ تولد / روز ویژه</th>
+                        <th className="px-4 py-3 font-body">مرحله</th>
                         <th className="px-4 py-3 font-body">تاریخ و زمان ثبت</th>
-                        <th className="w-24 px-4 py-3 text-center font-body">عملیات</th>
+                        <th style={{ width: '6rem' }} className="px-4 py-3 text-center font-body">عملیات</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/80 text-sm">
@@ -480,13 +495,14 @@ export function AdminPortal({ isLandingScene }: AdminPortalProps) {
                             <td className="px-4 py-3.5"><div className="h-4 w-28 rounded bg-slate-800" /></td>
                             <td className="px-4 py-3.5"><div className="h-4 w-28 rounded bg-slate-800" /></td>
                             <td className="px-4 py-3.5"><div className="h-4 w-24 rounded bg-slate-800" /></td>
+                            <td className="px-4 py-3.5"><div className="h-4 w-20 rounded bg-slate-800" /></td>
                             <td className="px-4 py-3.5"><div className="h-4 w-32 rounded bg-slate-800" /></td>
                             <td className="px-4 py-3.5"><div className="mx-auto h-4 w-8 rounded bg-slate-800" /></td>
                           </tr>
                         ))
                       ) : filteredLeads.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-6 py-12 text-center font-body text-sm text-slate-400">
+                          <td colSpan={7} className="px-6 py-12 text-center font-body text-sm text-slate-400">
                             {leads.length === 0
                               ? 'هنوز هیچ مخاطبی ثبت نشده است.'
                               : 'موردی مطابق جستجوی شما پیدا نشد.'}
@@ -502,16 +518,19 @@ export function AdminPortal({ isLandingScene }: AdminPortalProps) {
                               {idx + 1}
                             </td>
                             <td className="px-4 py-3 font-body font-medium text-slate-100">
-                              {lead.name}
+                              {lead.name || '—'}
                             </td>
                             <td
                               dir="ltr"
                               className="px-4 py-3 text-right font-mono text-xs text-[#E5C687] tabular-nums"
                             >
-                              {lead.phone}
+                              {lead.phone || '—'}
                             </td>
                             <td className="px-4 py-3 font-body text-slate-300">
-                              {lead.birthdate}
+                              {lead.birthdate || '—'}
+                            </td>
+                            <td className="px-4 py-3 font-body text-xs text-slate-400">
+                              {lead.stageLabel}
                             </td>
                             <td className="px-4 py-3 font-body text-xs text-slate-400 tabular-nums">
                               {lead.createdAtLabel}
