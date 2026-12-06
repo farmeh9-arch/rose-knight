@@ -1707,9 +1707,16 @@
         btn.disabled = true;
         btn.textContent = 'در حال مهر و موم نامه...';
 
-        setTimeout(() => {
-          goToScene(7);
-        }, 500);
+        state.submitting = true;
+        await saveLeadData({
+          sessionId: state.sessionId,
+          name: state.name,
+          birthdate: state.birthdate,
+          phone: norm
+        });
+        state.submitting = false;
+        goToScene(7);
+
         } else if (sc === 7) {
           storyPanelEl.innerHTML = `${corners}
             <div style="text-align:right;">
