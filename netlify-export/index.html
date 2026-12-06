@@ -916,31 +916,9 @@
     </main>
 
     <script type="module">
-      import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-      import {
-        getAuth,
-        GoogleAuthProvider,
-        signInWithPopup,
-        signOut,
-        onAuthStateChanged,
-      } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-      import {
-        getFirestore,
-        doc,
-        getDocFromServer,
-        setDoc,
-        getDocs,
-        deleteDoc,
-        collection,
-        query,
-        orderBy,
-        limit,
-        serverTimestamp,
-        Timestamp,
-      } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-
       /* ================= Configuration ================= */
       const LEADS_STORAGE_KEY = 'rk_leads_v1';
+      const ADMIN_EMAIL = 'farmeh9@gmail.com';
       const FIREBASE_CONFIG = {
         apiKey: 'AIzaSyCzZjoIuSebyNjQOJNKYxZsZjm4o_ynb9o',
         authDomain: 'gen-lang-client-0418201710.firebaseapp.com',
@@ -950,21 +928,57 @@
         appId: '1:954989353831:web:5d266647e4670b54a96dc2',
       };
       const FIRESTORE_DATABASE_ID = 'ai-studio-theroseknight-8a965e0a-d839-4b3a-9e47-c82d487c1a55';
+      const FIRESTORE_DOC_ROOT = `projects/${FIREBASE_CONFIG.projectId}/databases/${FIRESTORE_DATABASE_ID}/documents`;
+      const FIRESTORE_COMMIT_URL = `https://firestore.googleapis.com/v1/${FIRESTORE_DOC_ROOT}:commit?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
 
       let firebaseApp = null;
       let firebaseAuth = null;
       let firestoreDb = null;
       let googleProvider = null;
-      try {
-        firebaseApp = initializeApp(FIREBASE_CONFIG);
-        firebaseAuth = getAuth(firebaseApp);
-        firestoreDb = getFirestore(firebaseApp, FIRESTORE_DATABASE_ID);
-        googleProvider = new GoogleAuthProvider();
-        googleProvider.setCustomParameters({ prompt: 'select_account' });
-        getDocFromServer(doc(firestoreDb, 'test', 'connection')).catch(() => {});
-      } catch (_) {
-        // Offline / unsupported environment fallback to localStorage
+      let fsMod = null;
+      let authMod = null;
+      let cloudUser = null;
+      let firebaseInitPromise = null;
+
+      function initFirebaseSdk() {
+        if (firebaseInitPromise) return firebaseInitPromise;
+        firebaseInitPromise = (async () => {
+          try {
+            const [appM, authM, fsM] = await Promise.all([
+              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
+            ]);
+            authMod = authM;
+            fsMod = fsM;
+            firebaseApp = appM.initializeApp(FIREBASE_CONFIG);
+            firebaseAuth = authM.getAuth(firebaseApp);
+            firestoreDb = fsM.initializeFirestore(
+              firebaseApp,
+              { experimentalAutoDetectLongPolling: true },
+              FIRESTORE_DATABASE_ID,
+            );
+            googleProvider = new authM.GoogleAuthProvider();
+            googleProvider.setCustomParameters({ prompt: 'select_account' });
+            cloudUser = firebaseAuth.currentUser;
+            authM.onAuthStateChanged(firebaseAuth, (user) => {
+              cloudUser = user;
+              if (typeof syncCloudSyncButtonVisibility === 'function') syncCloudSyncButtonVisibility();
+              const dashEl = document.getElementById('admin-dashboard');
+              if (dashEl && !dashEl.classList.contains('hidden') && typeof refreshMergedLeads === 'function') {
+                void refreshMergedLeads();
+              }
+            });
+            fsM.getDocFromServer(fsM.doc(firestoreDb, 'test', 'connection')).catch(() => {});
+          } catch (_) {
+            // REST API + localStorage continue working even if gstatic is unreachable
+          } finally {
+            if (typeof syncCloudSyncButtonVisibility === 'function') syncCloudSyncButtonVisibility();
+          }
+        })();
+        return firebaseInitPromise;
       }
+      void initFirebaseSdk();
 
       const VOICEOVER_URLS = {
         1: './assets/1R.m4a',
@@ -1528,7 +1542,6 @@
       }
 
       function toEpochMs(val) {
-        if (val instanceof Timestamp) return val.toMillis();
         if (val && typeof val.toMillis === 'function') return val.toMillis();
         if (typeof val === 'number' && Number.isFinite(val)) return val;
         return Date.now();
@@ -1559,8 +1572,82 @@
 
       state.leads = loadStoredLeads();
 
+      async function commitLeadStepViaRest({ sessionId, stage, name, birthdate, phone, completed }) {
+        const stepDocId = `${sessionId}__${stage}`.slice(0, 128);
+        const stepFields = {
+          sessionId: { stringValue: sessionId },
+          stage: { stringValue: stage },
+        };
+        if (name) stepFields.name = { stringValue: name };
+        if (birthdate) stepFields.birthdate = { stringValue: birthdate };
+        if (phone) stepFields.phone = { stringValue: phone };
+        if (completed) stepFields.completed = { booleanValue: true };
+
+        const writes = [
+          {
+            update: {
+              name: `${FIRESTORE_DOC_ROOT}/lead_steps/${stepDocId}`,
+              fields: stepFields,
+            },
+            updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
+            currentDocument: { exists: false },
+          },
+        ];
+
+        if (name && birthdate.length >= 2 && phone.length >= 8) {
+          writes.push({
+            update: {
+              name: `${FIRESTORE_DOC_ROOT}/leads/${sessionId}`,
+              fields: {
+                name: { stringValue: name },
+                birthdate: { stringValue: birthdate },
+                phone: { stringValue: phone },
+                sessionId: { stringValue: sessionId },
+              },
+            },
+            updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
+            currentDocument: { exists: false },
+          });
+        }
+
+        if (completed) {
+          const compFields = { sessionId: { stringValue: sessionId } };
+          if (name) compFields.name = { stringValue: name };
+          writes.push({
+            update: {
+              name: `${FIRESTORE_DOC_ROOT}/completions/${sessionId}`,
+              fields: compFields,
+            },
+            updateTransforms: [{ fieldPath: 'completedAt', setToServerValue: 'REQUEST_TIME' }],
+            currentDocument: { exists: false },
+          });
+        }
+
+        const sendWrite = async (writeOp) => {
+          try {
+            const res = await fetch(FIRESTORE_COMMIT_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ writes: [writeOp] }),
+              keepalive: true,
+            });
+            return res.ok;
+          } catch (_) {
+            return false;
+          }
+        };
+
+        const results = await Promise.all(writes.map((w) => sendWrite(w)));
+        return results[0] === true;
+      }
+
       async function writeFirestoreLeadStep({ sessionId, stage, name, birthdate, phone, completed }) {
-        if (!firestoreDb) return;
+        const restOk = await commitLeadStepViaRest({ sessionId, stage, name, birthdate, phone, completed });
+        if (restOk) return;
+
+        await initFirebaseSdk();
+        if (!firestoreDb || !fsMod) return;
+        const { doc, setDoc, serverTimestamp } = fsMod;
         const stepDocId = `${sessionId}__${stage}`.slice(0, 128);
         const stepBody = {
           sessionId,
@@ -1574,9 +1661,7 @@
 
         try {
           await setDoc(doc(firestoreDb, 'lead_steps', stepDocId), stepBody);
-        } catch (_) {
-          // Non-blocking fallback to localStorage
-        }
+        } catch (_) {}
 
         if (name && birthdate.length >= 2 && phone.length >= 8) {
           try {
@@ -2095,36 +2180,26 @@
       const MASTER_HASH = '588aced661e2fa11fbdae7556d29588e46eac582d0c6d22b44e283aa1a089118';
       let failedPassAttempts = 0;
       let passLockUntil = 0;
-      let cloudUser = firebaseAuth ? firebaseAuth.currentUser : null;
 
       function syncCloudSyncButtonVisibility() {
         if (!cloudSyncBtn) return;
-        if (!firebaseAuth) {
-          cloudSyncBtn.classList.add('hidden');
-          return;
-        }
         cloudSyncBtn.classList.remove('hidden');
-        if (cloudUser) {
+        if (cloudUser && cloudUser.email === ADMIN_EMAIL) {
           cloudSyncBtn.textContent = 'همگام‌سازی ابری فعال ✓';
           cloudSyncBtn.disabled = true;
           cloudSyncBtn.style.cursor = 'default';
           cloudSyncBtn.style.opacity = '0.85';
+        } else if (cloudUser) {
+          cloudSyncBtn.textContent = `تغییر جیمیل (${cloudUser.email || 'نامعتبر'})`;
+          cloudSyncBtn.disabled = false;
+          cloudSyncBtn.style.cursor = 'pointer';
+          cloudSyncBtn.style.opacity = '1';
         } else {
           cloudSyncBtn.textContent = 'همگام‌سازی ابری (همه دستگاه‌ها)';
           cloudSyncBtn.disabled = false;
           cloudSyncBtn.style.cursor = 'pointer';
           cloudSyncBtn.style.opacity = '1';
         }
-      }
-
-      if (firebaseAuth) {
-        onAuthStateChanged(firebaseAuth, (user) => {
-          cloudUser = user;
-          syncCloudSyncButtonVisibility();
-          if (!adminDash.classList.contains('hidden')) {
-            void refreshMergedLeads();
-          }
-        });
       }
       syncCloudSyncButtonVisibility();
 
@@ -2243,6 +2318,7 @@
       }
 
       async function refreshMergedLeads() {
+        await initFirebaseSdk();
         const localRows = loadStoredLeads();
         let cloudSteps = [];
         let cloudLeads = [];
@@ -2250,19 +2326,35 @@
 
         if (cloudNoticeEl) cloudNoticeEl.classList.add('hidden');
 
-        if (firestoreDb && cloudUser) {
-          try {
-            const [stepsSnap, leadsSnap, compSnap] = await Promise.all([
-              getDocs(query(collection(firestoreDb, 'lead_steps'), orderBy('createdAt', 'desc'), limit(500))),
-              getDocs(query(collection(firestoreDb, 'leads'), orderBy('createdAt', 'desc'), limit(500))),
-              getDocs(query(collection(firestoreDb, 'completions'), orderBy('completedAt', 'desc'), limit(500))),
-            ]);
-            cloudSteps = stepsSnap.docs.map((d) => ({ id: d.id, data: d.data() }));
-            cloudLeads = leadsSnap.docs.map((d) => ({ id: d.id, data: d.data() }));
-            cloudCompletions = compSnap.docs.map((d) => ({ id: d.id, data: d.data() }));
-          } catch (_) {
+        if (firestoreDb && fsMod && cloudUser) {
+          const { collection, query, orderBy, limit, getDocs, getDocsFromServer } = fsMod;
+          const readLive = async (q) => {
+            try {
+              return await getDocsFromServer(q);
+            } catch (_) {
+              return await getDocs(q);
+            }
+          };
+          const [stepsRes, leadsRes, compRes] = await Promise.allSettled([
+            readLive(query(collection(firestoreDb, 'lead_steps'), orderBy('createdAt', 'desc'), limit(500))),
+            readLive(query(collection(firestoreDb, 'leads'), orderBy('createdAt', 'desc'), limit(500))),
+            readLive(query(collection(firestoreDb, 'completions'), orderBy('completedAt', 'desc'), limit(500))),
+          ]);
+
+          if (stepsRes.status === 'fulfilled') {
+            cloudSteps = stepsRes.value.docs.map((d) => ({ id: d.id, data: d.data() }));
+          }
+          if (leadsRes.status === 'fulfilled') {
+            cloudLeads = leadsRes.value.docs.map((d) => ({ id: d.id, data: d.data() }));
+          }
+          if (compRes.status === 'fulfilled') {
+            cloudCompletions = compRes.value.docs.map((d) => ({ id: d.id, data: d.data() }));
+          }
+          if (stepsRes.status === 'rejected' && leadsRes.status === 'rejected' && compRes.status === 'rejected') {
             if (cloudNoticeEl) {
-              cloudNoticeEl.textContent = 'دسترسی به فهرست ابری فقط برای حساب جیمیل مدیر (farmeh9@gmail.com) مجاز است.';
+              cloudNoticeEl.textContent = cloudUser.email !== ADMIN_EMAIL
+                ? `شما با جیمیل ${cloudUser.email || 'دیگری'} وارد شده‌اید. فقط جیمیل ${ADMIN_EMAIL} مجاز به خواندن لیست ابری است.`
+                : 'ارتباط با سرور ابری برقرار نشد؛ لطفاً اتصال اینترنت یا فیلترشکن را بررسی و دکمه بروزرسانی را بزنید.';
               cloudNoticeEl.classList.remove('hidden');
             }
           }
@@ -2318,7 +2410,8 @@
           const nextLocal = loadStoredLeads().filter((item) => item.id !== delId && (item.sessionId || item.id) !== delId);
           persistStoredLeads(nextLocal);
 
-          if (firestoreDb && cloudUser && targetLead && targetLead.firestoreDocIds) {
+          if (firestoreDb && fsMod && cloudUser && targetLead && targetLead.firestoreDocIds) {
+            const { doc, deleteDoc } = fsMod;
             const ops = [];
             for (const sid of targetLead.firestoreDocIds.stepIds) {
               ops.push(deleteDoc(doc(firestoreDb, 'lead_steps', sid)).catch(() => {}));
@@ -2342,11 +2435,19 @@
 
       if (cloudSyncBtn) {
         cloudSyncBtn.addEventListener('click', async () => {
-          if (!firebaseAuth || !googleProvider) return;
           if (cloudNoticeEl) cloudNoticeEl.classList.add('hidden');
           cloudSyncBtn.disabled = true;
+          await initFirebaseSdk();
+          if (!firebaseAuth || !googleProvider || !authMod) {
+            if (cloudNoticeEl) {
+              cloudNoticeEl.textContent = 'برقراری ارتباط با سرویس گوگل ممکن نشد؛ اتصال اینترنت را بررسی کرده و دوباره امتحان کنید.';
+              cloudNoticeEl.classList.remove('hidden');
+            }
+            syncCloudSyncButtonVisibility();
+            return;
+          }
           try {
-            await signInWithPopup(firebaseAuth, googleProvider);
+            await authMod.signInWithPopup(firebaseAuth, googleProvider);
           } catch (_) {
             if (cloudNoticeEl) {
               cloudNoticeEl.textContent = 'اگر پنجره گوگل باز نشد، دامنه فعلی سایت را در بخش Authorized Domains پنل Firebase اضافه کرده یا سایت را در تب مستقل باز کنید.';
@@ -2376,8 +2477,8 @@
       document.getElementById('admin-dash-close').addEventListener('click', () => adminDash.classList.add('hidden'));
       document.getElementById('admin-dash-logout').addEventListener('click', async () => {
         adminDash.classList.add('hidden');
-        if (firebaseAuth && firebaseAuth.currentUser) {
-          await signOut(firebaseAuth).catch(() => {});
+        if (firebaseAuth && authMod && firebaseAuth.currentUser) {
+          await authMod.signOut(firebaseAuth).catch(() => {});
         }
       });
 
